@@ -8,7 +8,7 @@ Both 2 and 3 divide 6. A sieve can keep either connection and still detect the s
 
 ## Where zeta enters
 
-Connect two different labels from 1 to $N$ when one divides the other. Start each walker independently at stationarity, with probability proportional to the vertex degree. At a fixed time, keep the observations where all $k$ walkers agree. Their common label has probability proportional to the $k$th power of its degree.
+Connect two different labels from 1 to $N$ when one divides the other. Start each walker independently at stationarity, with probability proportional to the vertex degree. At a fixed time, keep the observations where all $k$ walkers agree. The probability of a shared label of degree $d$ is proportional to $d^k$.
 
 Before pruning, label $x$ has $\lfloor N/x\rfloor-1$ larger multiples and $\tau(x)-1$ smaller divisors. For fixed $x$, its degree divided by $N$ tends to $1/x$. Page 2 proves that the sum of the powers also converges. For integers $k\ge 2$,
 
