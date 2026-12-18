@@ -6,6 +6,28 @@
 
 Run independent walkers on a graph. Whenever all of them occupy the same vertex at the observation time, record its label. **What fraction of those agreements occur at the hub?** The reciprocal of this fraction gives the whole family, including the Riemann zeta function on the divisibility graph.
 
+## What survives pruning?
+
+**Erase every vertex label and hide how many primes have acted.** Theorem 8 on pages 14–15 recovers the processed primes and reconstructs the original zeta series from the exact limiting probabilities of agreement locations for two walkers. This works at every stage of pruning in increasing prime order, including the fully pruned least-prime graph.
+
+Rank the positive probabilities with the hub first. Divide the others by the hub probability and take square roots. After 2 and 3 have acted, the resulting weights begin with $1/2,1/6,1/15,1/21$. Start with $R=1$. For successive weights $a,c$ test whether $(R-a)/c$ is an integer.
+
+| Remaining fraction | Weight | Following weight | Test | Decision |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 1/2 | 1/6 | 3 | Record 2 |
+| 1/2 | 1/6 | 1/15 | 5 | Record 3 |
+| 1/3 | 1/15 | 1/21 | 28/5 | Stop before 5 |
+
+At each integer result record $R/a$ and subtract $a$ from $R$. At the first failure keep the current weight. Dividing $R$ by each remaining weight gives the integers above one with no recorded prime divisor. Adjoin 1 to these integers to form $U$, and call the set of recorded primes $D$. Restoring their powers gives each positive integer once.
+
+```math
+\mathcal I(s)=\left(\sum_{n\in U}n^{-s}\right)\prod_{p\in D}(1-p^{-s})^{-1}=\zeta(s),\qquad s\gt1.
+```
+
+Initially the sum supplies the whole series. At full pruning the rule records every prime and the Euler product supplies the whole series. **The reconstructed function stays constant while the walker normalizer changes.** Exact ratios at the first $r+2$ non-hub ranks detect finite stage $r$. No finite prefix of ratios certifies full pruning. Arbitrary minimum assignments can lose this information.
+
+[Decode.lean](lean/LatticeFiltration/Sieve/Decode.lean) checks the finite recovery rule. [Independent tests](tests/test_decode.py) reconstruct the integers through 257 at 54 stages.
+
 ## From edges to a function
 
 In a simple undirected graph on the labels 1 through $N$, join the hub 1 to every other vertex. Each walker chooses a neighbor uniformly. Start the walkers independently at stationarity, so the probability of label $x$ is its degree $d_x$ divided by the total degree $D$. At a fixed time, the probability that all $k$ walkers are at $x$ is $(d_x/D)^k$. Let $C_k$ mean agreement and let $X$ be the common label. Since $d_1=N-1$,
@@ -66,7 +88,7 @@ For $k$ independent uniform integers from 2 through $N$, the limiting probabilit
 
 **Other minimum graphs.** Assign each composite to one prime divisor at most $\sqrt N$. If the prime degree fractions converge to $a_p$, the same experiment gives $1+\sum_p a_p^s$. Sections 8–10 construct a continuum of functions at the same minimum cost and characterize which weights are possible. Changing the parent of 6 alone affects the finite experiment. Changing a positive fraction of assignments can change the limiting function.
 
-Section 7 explains what happens at one. Sections 11–12 find the closest two-walker distribution to the full zeta law in the stated class. Section 13 also constructs graphs realizing general power sums. Sections 14–15 give the evidence and scope. The paper, checks and proofs are self-contained in this repository.
+Section 7 explains what happens at one. Sections 11–12 find the closest two-walker distribution to the full zeta law in the stated class. Section 13 also constructs graphs realizing general power sums. Sections 14–15 give the recovery theorem. Sections 16–17 describe the evidence and scope. The paper, checks and proofs are self-contained in this repository.
 
 ## Reproduce the results
 
@@ -79,7 +101,7 @@ python3 -I -S -B -m unittest discover -s tests -v
 
 The verifier fails on an incorrect sign, a wrong coefficient or an interval too wide to certify a printed rounding. The [independent tests](tests/test_sieve_family.py) enumerate small graphs, simultaneous walker steps, common neighbors and common divisors. They also test reconstruction of the value at $s=3/2$ from integer powers. The [workflow](.github/workflows/verify.yml) runs both commands on Python 3.10 and 3.12 and compares every line of the replay against [expected-output.txt](expected-output.txt).
 
-For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 16 modules in the kernel.
+For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 17 modules in the kernel.
 
 ```bash
 bash check-lean.sh
@@ -95,7 +117,7 @@ pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 ```
 
-The source embeds its bibliography and plot. The numerical and proof files cited on page 14 are pinned at [037e057](https://github.com/kummahiih/prime-sieve-functions/tree/037e0570974e4b823ecf96826058234f47b647c8).
+The source embeds its bibliography and plot. The numerical and proof files cited on page 16 are pinned at [6caf805](https://github.com/kummahiih/prime-sieve-functions/tree/6caf8052b6e1219c2b589efc6972b4980d69399e).
 
 ## Provenance
 
