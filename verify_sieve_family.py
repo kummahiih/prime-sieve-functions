@@ -1,4 +1,4 @@
-"""Reproduce the finite tables in A Family of Zeta Functions from Random Walks.
+"""Reproduce the finite tables in The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning.
 
 Run with Python 3.12, standard library only. No other project files, network,
 floating-point arithmetic or random choices are needed. Fractions handle short

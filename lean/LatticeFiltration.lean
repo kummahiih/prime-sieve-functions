@@ -5,4 +5,4 @@ import LatticeFiltration.Sieve.Walk
 import LatticeFiltration.Sieve.Decode
 
 /-! Finite graph, sieve, and walker results for
-*A Family of Zeta Functions from Random Walks*. -/
+*The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning*. -/

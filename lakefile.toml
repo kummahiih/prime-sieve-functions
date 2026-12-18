@@ -1,7 +1,7 @@
 name = "prime_sieve_functions"
 version = "0.1.0"
 srcDir = "lean"
-description = "Finite proofs for A Family of Zeta Functions from Random Walks"
+description = "Finite proofs for The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning"
 defaultTargets = ["LatticeFiltration"]
 
 [[lean_lib]]

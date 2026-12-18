@@ -43,7 +43,7 @@ def variants(n):
 
 
 class Term:
-    """Evaluate the two boundary sets and directed edges in Theorem 3.
+    """Evaluate the two boundary sets and directed edges in Theorem 4.
 
     None represents the identity port. Counts include binary products only.
     """
