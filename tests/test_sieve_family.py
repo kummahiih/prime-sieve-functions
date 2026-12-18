@@ -1,0 +1,165 @@
+"""Small independent checks. Run from the repository root with unittest."""
+from collections import Counter
+from fractions import Fraction
+from importlib.util import module_from_spec, spec_from_file_location
+from itertools import product
+from math import isqrt
+from pathlib import Path
+import unittest
+
+# Isolated Python (-I) excludes the working directory from the import path.
+script = Path(__file__).resolve().parents[1] / "verify_sieve_family.py"
+spec = spec_from_file_location("verify_sieve_family", script)
+sieve = module_from_spec(spec)
+spec.loader.exec_module(sieve)
+
+
+def by_target(n, t):
+    """Scan all proper divisors of each label, independently of row marking."""
+    edges = set()
+    for j in range(2, n+1):
+        edges.add((1, j))
+        parents = [i for i in range(2, j) if j % i == 0]
+        if parents and parents[0] <= t:
+            parents = parents[:1]
+        edges.update((i, j) for i in parents)
+    return edges
+
+
+def degrees(n, edges):
+    counts = Counter(v for edge in edges for v in edge)
+    return [counts[i] for i in range(n+1)]
+
+
+class Term:
+    """Evaluate the two boundary sets and directed edges in Theorem 3.
+
+    None represents the identity port. Counts include binary products only.
+    """
+    def __init__(self, sinks, sources, edges, cost):
+        self.sinks, self.sources = sinks, sources
+        self.edges, self.cost = edges, cost
+
+    def __add__(self, other):
+        return Term(self.sinks | other.sinks, self.sources | other.sources,
+                    self.edges | other.edges, self.cost + other.cost)
+
+    def __mul__(self, other):
+        sinks = self.sinks - {None}
+        sources = other.sources - {None}
+        if None in self.sinks:
+            sinks.update(other.sinks)
+        if None in other.sources:
+            sources.update(self.sources)
+        cross = set(product(self.sources - {None}, other.sinks - {None}))
+        return Term(sinks, sources, self.edges | other.edges | cross,
+                    self.cost + other.cost + 1)
+
+
+def group(labels):
+    return Term(set(labels), set(labels), set(), 0)
+
+
+class FamilyTests(unittest.TestCase):
+    def test_mean_number_of_common_divisors(self):
+        for n in range(1, 13):
+            labels = range(1, n+1)
+            for k in (2, 3):
+                counts = sum(all(u % x == 0 for u in sample)
+                             for sample in product(labels, repeat=k)
+                             for x in labels)
+                self.assertEqual(Fraction(counts, n**k),
+                                 sum(Fraction(n // x, n)**k for x in labels))
+
+    def test_stages_against_divisor_lists(self):
+        for n in range(2, 65):
+            full, thin, least, primes = sieve.graph(n)
+            expected = by_target(n, 0)
+            self.assertEqual(list(full), degrees(n, expected))
+            self.assertEqual(primes, [i for i in range(2, n+1)
+                                      if all(i % j for j in range(2, i))])
+            for i in range(2, n+1):
+                self.assertEqual(least[i], next(j for j in range(2, i+1) if i % j == 0))
+            for t in (0, *[p for p in primes if p*p <= n], n):
+                edges = set(sieve.stage_edges(n, t, primes))
+                self.assertEqual(edges, by_target(n, t))
+                self.assertLessEqual(edges, expected)
+                expected = edges
+            self.assertEqual(list(thin), degrees(n, expected))
+
+    def test_conditioning_by_enumerating_independent_steps(self):
+        # At equilibrium each directed edge is equally likely. Count all
+        # ordered pairs and triples whose destination is the same label.
+        for n in (2, 6, 12):
+            for t in (0, 2, n):
+                edges = by_target(n, t)
+                directed = edges | {(j, i) for i, j in edges}
+                d = degrees(n, edges)
+                sieve.check_walker(n, edges, d)
+                for k in (2, 3):
+                    count = Counter(step[0][1] for step in product(directed, repeat=k)
+                                    if all(v == step[0][1] for _, v in step))
+                    agreement = sum(count.values())
+                    self.assertEqual(Fraction(agreement, len(directed)**k),
+                                     sum(Fraction(x, sum(d))**k for x in d))
+                    normalizer = sum(Fraction(x, n)**k for x in d)
+                    for i in range(1, n+1):
+                        self.assertEqual(Fraction(count[i], agreement),
+                                         Fraction(d[i], n)**k / normalizer)
+
+    def test_fully_pruned_moment(self):
+        for n in range(2, 101):
+            d = degrees(n, by_target(n, n))
+            hits = Counter(next(p for p in range(2, j+1) if j % p == 0)
+                           for j in range(2, n+1))
+            for k in (1, 2, 3, 6):
+                total = (n-1)**k + sum(v**k for v in hits.values())
+                self.assertEqual(sum(x**k for x in d),
+                                 total + (n-1-len(hits))*2**k)
+
+    def test_category_expression(self):
+        for n in (2, 3, 4, 6, 9, 12, 25, 30, 49):
+            expected = by_target(n, isqrt(n))
+            rows = {p for p, _ in expected if p > 1}
+            self.assertEqual(rows, {p for p in range(2, isqrt(n)+1)
+                                    if all(p % q for q in range(2, p))})
+            middle = group(range(2, n+1))
+            for p in rows:
+                targets = {v for u, v in expected if u == p}
+                self.assertEqual(min(targets), p*p)
+                middle += group([p]) * group(targets) * group([p])
+            hub = group([1, None])
+            frame = hub * middle * hub
+            self.assertEqual(frame.sources, set(range(1, n+1)))
+            self.assertEqual(frame.sinks, frame.sources)
+            self.assertEqual(frame.edges, expected | {(v, u) for u, v in expected})
+            self.assertEqual(frame.cost, 2*len(rows) + 2)
+
+    def test_filtration_and_transfer_at_six(self):
+        base = by_target(12, 3)
+        moved = (base - {(2, 6)}) | {(3, 6)}
+        for edges, total, even in ((base, 188, Fraction(14, 47)),
+                                   (moved, 182, Fraction(45, 182))):
+            d = degrees(12, edges)
+            blocks = {x: {i for i in range(1, 13) if d[i] == x} for x in d[1:]}
+            self.assertEqual(sum(x*x*len(b) for x, b in blocks.items()), total)
+            for m in (1, 2, 3, 5, 6):
+                axes = set(range(m, 13, m))
+                mass = sum(x*x*len(b & axes) for x, b in blocks.items())
+                self.assertEqual(mass, sum(x*x for x in d[m::m]))
+                if m == 2:
+                    self.assertEqual(Fraction(mass, total), even)
+
+    def test_reciprocal_bounds_enclose_exact_integral_estimates(self):
+        for n in (2, 7, 100):
+            for k in (2, 3, 5):
+                lower, upper = sieve.reciprocal_bounds(n, k)
+                partial = sum(Fraction(1, x**k) for x in range(1, n+1))
+                left = partial + Fraction(1, (k-1)*(n+1)**(k-1))
+                right = partial + Fraction(1, (k-1)*n**(k-1))
+                self.assertTrue(0 <= sieve.Q * left - lower < n+1)
+                self.assertTrue(0 <= upper - sieve.Q * right < n+1)
+
+
+if __name__ == "__main__":
+    unittest.main()

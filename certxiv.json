@@ -1,0 +1,5 @@
+{
+  "checks": [
+    {"run": "verify_sieve_family.py", "timeout_seconds": 90}
+  ]
+}

@@ -1,0 +1,55 @@
+name: Verify the sieve paper
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test small graphs and the conditional law
+        run: python -I -S -B -m unittest discover -s tests -v
+      - name: Replay the paper and compare its output
+        run: |
+          set -euo pipefail
+          python -I -S -B verify_sieve_family.py | tee "$RUNNER_TEMP/replay.log"
+          diff -u expected-output.txt "$RUNNER_TEMP/replay.log"
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release=v4.3.0
+          asset=elan-x86_64-unknown-linux-gnu.tar.gz
+          archive="$RUNNER_TEMP/elan.tar.gz"
+          # Authenticate metadata reads to avoid anonymous API rate limits.
+          # Retry transient HTTP/network failures, but fail closed on bad metadata.
+          curl_args=(--fail --silent --show-error --retry 4 --retry-all-errors --retry-max-time 60 --connect-timeout 15 --max-time 90)
+          digest=$(curl "${curl_args[@]}" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/leanprover/elan/releases/tags/$release" \
+            | jq -er --arg asset "$asset" '.assets[] | select(.name == $asset) | .digest')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          curl "${curl_args[@]}" --location \
+            "https://github.com/leanprover/elan/releases/download/$release/$asset" -o "$archive"
+          printf '%s  %s\n' "${digest#sha256:}" "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and replay all project modules
+        run: bash check-lean.sh
