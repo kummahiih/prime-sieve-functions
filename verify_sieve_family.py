@@ -1,4 +1,4 @@
-"""Reproduce the finite tables in One Prime Sieve, a Family of Zeta Functions.
+"""Reproduce the finite tables in A Family of Zeta Functions from Random Walks.
 
 Run with Python 3.12, standard library only. No other project files, network,
 floating-point arithmetic or random choices are needed. Fractions handle short
@@ -88,6 +88,7 @@ def stage_edges(n, t, primes):
 
 def check_walker(n, edges, d):
     """Push the stationary law through one step, then condition on agreement."""
+    check(d[1] == n-1, "universal hub")
     total = sum(d)
     stationary = [Fraction(x, total) for x in d]
     sent = [0] + [stationary[i] / d[i] for i in range(1, n + 1)]
@@ -103,6 +104,59 @@ def check_walker(n, edges, d):
         check(agree == Fraction(numerator, total**k), "agreement probability")
         check(all(p / agree == Fraction(x**k, numerator)
                   for p, x in zip(joint, d)), "conditional label law")
+        check(agree / joint[1] == Fraction(numerator, (n-1)**k),
+              "reciprocal conditional hub probability")
+
+
+def check_common_neighbors():
+    """Compare the same experiment on five graphs, by direct tuple counts."""
+    n = 15
+    _, _, _, primes = graph(n)
+    pruned = set(stage_edges(n, n, primes))
+    # Row x > 1 in the last graph connects to the multiples of x squared.
+    # Its outgoing density is 1/x^2. The hub still connects to everyone.
+    squares = {(x, y) for x in range(1, n+1) for y in range(x+1, n+1)
+               if y % (x*x) == 0}
+    variants = ((set(stage_edges(n, 0, primes)), 382),
+                (set(stage_edges(n, 2, primes)), 298),
+                (pruned, 290),
+                ((pruned - {(2, 6)}) | {(3, 6)}, 284),
+                (squares, 240))
+    for edges, expected in variants:
+        neighbors = [set() for _ in range(n + 1)]
+        for i, j in edges:
+            neighbors[i].add(j)
+            neighbors[j].add(i)
+        d = list(map(len, neighbors))
+        check_walker(n, edges, d)
+        for k in (2, 3):
+            # Uniform integers, independently drawn with replacement.
+            count = sum(len(set.intersection(*sample))
+                        for sample in product(neighbors[1:], repeat=k))
+            check(count == sum(x**k for x in d), "common neighborhoods")
+            if k == 2:
+                check(count == expected, "two-walker comparison at N=15")
+    print("N=15 common-neighbor totals for full, after 2, least prime,",
+          "transfer at 6 and square rows:", *(v for _, v in variants))
+
+
+def check_common_prime():
+    """Count tuples with equal least prime divisor in [2,n] directly."""
+    for n in range(2, 13):
+        _, d, least, primes = graph(n)
+        for k in (2, 3):
+            same = sum(len(set(sample)) == 1 for sample in product(least[2:], repeat=k))
+            prob = Fraction(same, (n-1)**k)
+            check(same == sum(d[p]**k for p in primes), "shared least prime")
+            correction = (n-1-len(primes)) * Fraction(2, n-1)**k
+            reciprocal = Fraction(sum(x**k for x in d), d[1]**k)
+            check(reciprocal == 1 + prob + correction, "pruned hub identity")
+            if n == 12 and k == 2:
+                check((prob, correction, reciprocal) ==
+                      (Fraction(43, 121), Fraction(24, 121), Fraction(188, 121)),
+                      "twelve-label common-prime example")
+                print("N=12 pruned reciprocal hub probability:",
+                      "1 +", prob, "+", correction, "=", reciprocal)
 
 
 def check_edges():
@@ -129,7 +183,7 @@ def check_edges():
                 check(d == list(full), "full graph")
             if t == n:
                 check(d == list(thin), "pruned graph")
-            if t in (0, n):
+            if t in (0, 2, n):
                 check_walker(n, edges, d)
             previous = d
         if n == 12:
@@ -295,6 +349,12 @@ def limits(primes, n):
     hi += ceil(wh*wh, Q*n)
     report("F_infinity(2)", lo, hi, "1.28479768")
     a, b = Q**2 // hi, ceil(Q**2, lo)
+    report("Pruned agreement probability", lo // 16, ceil(hi, 16), "0.08029986")
+    for x, den, printed in ((1, 1, "0.77833266"), (2, 2, "0.19458317"),
+                            (3, 6, "0.02162035"), (5, 15, "0.00345926")):
+        # The limiting weight at x is 1/den before squaring.
+        report(f"Pruned conditional probability at {x}",
+               a // den**2, ceil(b, den**2), printed)
     report("Limiting distance", 5*(a-HI) // 4, ceil(5*(b-LO), 4), "0.21300695")
     xl = crossing(lo, LO)[0]
     xh = crossing(hi, HI)[1]
@@ -305,6 +365,8 @@ def limits(primes, n):
 
 def main():
     check_edges()
+    check_common_neighbors()
+    check_common_prime()
     check_pruned_series()
     check_capacity()
     n = 1_000_000

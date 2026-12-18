@@ -1,7 +1,7 @@
 name = "prime_sieve_functions"
 version = "0.1.0"
 srcDir = "lean"
-description = "Finite proofs for One Prime Sieve, a Family of Zeta Functions"
+description = "Finite proofs for A Family of Zeta Functions from Random Walks"
 defaultTargets = ["LatticeFiltration"]
 
 [[lean_lib]]

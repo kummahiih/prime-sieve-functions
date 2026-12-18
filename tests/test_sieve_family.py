@@ -3,7 +3,7 @@ from collections import Counter
 from fractions import Fraction
 from importlib.util import module_from_spec, spec_from_file_location
 from itertools import product
-from math import isqrt
+from math import comb, isqrt
 from pathlib import Path
 import unittest
 
@@ -29,6 +29,17 @@ def by_target(n, t):
 def degrees(n, edges):
     counts = Counter(v for edge in edges for v in edge)
     return [counts[i] for i in range(n+1)]
+
+
+def variants(n):
+    """Five ways of wiring a graph with the same universal hub."""
+    for t in (0, 2, n):
+        yield by_target(n, t)
+    if n >= 9:  # Both 2 and 3 are active.
+        yield (by_target(n, n) - {(2, 6)}) | {(3, 6)}
+    hub = {(1, j) for j in range(2, n+1)}
+    yield hub | {(x, j) for x in range(2, isqrt(n)+1)
+                 for j in range(x*x, n+1, x*x)}
 
 
 class Term:
@@ -90,9 +101,8 @@ class FamilyTests(unittest.TestCase):
     def test_conditioning_by_enumerating_independent_steps(self):
         # At equilibrium each directed edge is equally likely. Count all
         # ordered pairs and triples whose destination is the same label.
-        for n in (2, 6, 12):
-            for t in (0, 2, n):
-                edges = by_target(n, t)
+        for n in (2, 6, 12, 15):
+            for edges in variants(n):
                 directed = edges | {(j, i) for i, j in edges}
                 d = degrees(n, edges)
                 sieve.check_walker(n, edges, d)
@@ -103,9 +113,31 @@ class FamilyTests(unittest.TestCase):
                     self.assertEqual(Fraction(agreement, len(directed)**k),
                                      sum(Fraction(x, sum(d))**k for x in d))
                     normalizer = sum(Fraction(x, n)**k for x in d)
+                    self.assertEqual(Fraction(agreement, count[1]),
+                                     sum(Fraction(x, n-1)**k for x in d))
+                    neighbors = [{y for u, y in directed if u == i}
+                                 for i in range(1, n+1)]
+                    common = sum(len(set.intersection(*sample))
+                                 for sample in product(neighbors, repeat=k))
+                    self.assertEqual(common, agreement)
+                    self.assertEqual(Fraction(common, n**k), normalizer)
                     for i in range(1, n+1):
                         self.assertEqual(Fraction(count[i], agreement),
                                          Fraction(d[i], n)**k / normalizer)
+
+    def test_pruned_reciprocal_by_least_divisor_tuples(self):
+        for n in range(2, 13):
+            labels = range(2, n+1)
+            parent = {j: next(i for i in labels if j % i == 0) for j in labels}
+            d = degrees(n, by_target(n, n))
+            for k in (2, 3):
+                same = sum(all(parent[u] == parent[sample[0]] for u in sample)
+                           for sample in product(labels, repeat=k))
+                composites = sum(parent[j] != j for j in labels)
+                self.assertEqual(sum(Fraction(x, n-1)**k for x in d),
+                                 1 + Fraction(same + composites*2**k, (n-1)**k))
+                if (n, k) == (12, 2):
+                    self.assertEqual((same, composites*2**k), (43, 24))
 
     def test_fully_pruned_moment(self):
         for n in range(2, 101):
@@ -149,6 +181,38 @@ class FamilyTests(unittest.TestCase):
                 self.assertEqual(mass, sum(x*x for x in d[m::m]))
                 if m == 2:
                     self.assertEqual(Fraction(mass, total), even)
+
+    def test_real_exponent_from_integer_observations(self):
+        # The star on five vertices has relative degrees 1, 1/4, ..., 1/4.
+        # Its value at 3/2 is exactly 3/2. Test the positive partial sums
+        # using only integer moments, including cancellation in each B_j.
+        d = degrees(5, {(1, i) for i in range(2, 6)})
+        moments = [sum(Fraction(x, 4)**k for x in d[1:]) for k in range(2, 67)]
+        c, partial = Fraction(1), Fraction(0)
+        for j in range(65):
+            b = sum((-1)**i * comb(j, i) * moments[i] for i in range(j+1))
+            self.assertEqual(b, sum(Fraction(x, 4)**2 * (1-Fraction(x, 4))**j
+                                    for x in d[1:]))
+            self.assertGreater(b, 0)
+            partial += c*b
+            c *= Fraction(2*j+1, 2*j+2)
+        self.assertTrue(0 < Fraction(3, 2)-partial < Fraction(1, 10**8))
+
+    def test_nested_realization(self):
+        # In a single growing graph, an edge x--y is fixed when y arrives.
+        weights = [0, 1, Fraction(1, 3), 0, 1, Fraction(2, 7)]
+        children = Counter()
+        for y in range(2, 257):
+            parents = [1]
+            for x, w in enumerate(weights[2:], 2):
+                if y >= 2**x and int(w*y) > int(w*(y-1)):
+                    parents.append(x)
+            children.update(parents)
+            self.assertLessEqual(len(parents), y.bit_length())
+            for x, w in enumerate(weights[2:], 2):
+                expected = int(w*y)-int(w*(2**x-1)) if y >= 2**x else 0
+                self.assertEqual(children[x], expected)
+                self.assertLessEqual(children[x], w*y)
 
     def test_reciprocal_bounds_enclose_exact_integral_estimates(self):
         for n in (2, 7, 100):
