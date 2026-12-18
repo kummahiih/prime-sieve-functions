@@ -182,6 +182,28 @@ class FamilyTests(unittest.TestCase):
                 if m == 2:
                     self.assertEqual(Fraction(mass, total), even)
 
+    def test_transfer_multiples_of_twelve(self):
+        # Move one edge at each multiple of 12. Count both graph degrees
+        # and common neighbors to check the resulting two-walker function.
+        for n in range(3, 121):
+            old = by_target(n, n)
+            new = {(3 if i == 2 and j % 12 == 0 else i, j) for i, j in old}
+            self.assertEqual(len(old), len(new))
+            a, b = degrees(n, old), degrees(n, new)
+            self.assertEqual(a[:2] + a[4:], b[:2] + b[4:])
+            self.assertEqual(a[2:4], [n//2, n//3 - n//6])
+            self.assertEqual(b[2:4], [a[2] - n//12, a[3] + n//12])
+            if n % 12:
+                continue
+            def shared(edges):
+                nbr = [set() for _ in range(n+1)]
+                for i, j in edges:
+                    nbr[i].add(j)
+                    nbr[j].add(i)
+                return sum(len(x & y) for x in nbr[1:] for y in nbr[1:])
+            self.assertEqual(Fraction(shared(old) - shared(new), n*n), Fraction(1, 24))
+            self.assertEqual(24*sum(x*x - y*y for x, y in zip(a, b)), n*n)
+
     def test_real_exponent_from_integer_observations(self):
         # The star on five vertices has relative degrees 1, 1/4, ..., 1/4.
         # Its value at 3/2 is exactly 3/2. Test the positive partial sums

@@ -207,4 +207,100 @@ theorem pruned_law {N : Nat} (h : 2 ≤ N) (k : Nat) :
   rw [← pruned_agreement pos k, agreement _ _ off_symm]
   exact (hub_law h k off_symm (hub_count pos)).2
 
+namespace Twelve
+
+/-! A second minimum graph. At every multiple of 12, keep the parent 3
+instead of 2. A prime's fiber counts its degree, including the edge to 1
+by counting the prime itself. The degrees outside 2 and 3 do not change.
+At N = 12m the squared degree sum drops by 6m², exactly N²/24. -/
+
+noncomputable def reassigned (i : Nat) := if 12 ∣ i then 3 else root i
+noncomputable def sizeAt (f : Nat → Nat) (N p : Nat) := S N (fun i => mark (f i) p)
+
+/-- Each composite still receives an eligible prime divisor. -/
+theorem eligible {i : Nat} (hi : 1 < i) (hc : ¬ Prime i) :
+    Prime (reassigned i) ∧ reassigned i ∣ i ∧ reassigned i * reassigned i ≤ i := by
+  unfold reassigned
+  split
+  · have three : Prime 3 := by
+      refine ⟨by decide, ?_⟩
+      intro q hq
+      have := Nat.le_of_dvd (by decide : 0 < 3) hq
+      by_cases h : q = 2
+      · subst q; contradiction
+      by_cases z : q = 0
+      · subst q; contradiction
+      omega
+    exact ⟨three, by omega, by omega⟩
+  · exact ⟨(spec hi).1,(spec hi).2.1,square_le hi hc⟩
+
+theorem row2 {i : Nat} (hi : 0 < i) : root i = 2 ↔ 2 ∣ i := by
+  by_cases a : 1 < i
+  · have h := spec a
+    constructor
+    · intro e; exact e ▸ h.2.1
+    · intro d
+      have upper := min_div a (show 1 < 2 by decide) d
+      have := h.1.1
+      omega
+  · have : i = 1 := by omega
+    subst i
+    simp [root]
+
+theorem row3 {i : Nat} (hi : 0 < i) : root i = 3 ↔ 3 ∣ i ∧ ¬2 ∣ i := by
+  by_cases a : 1 < i
+  · have h := spec a
+    constructor
+    · intro e
+      exact ⟨e ▸ h.2.1,fun d => by have := (row2 hi).mpr d; omega⟩
+    · rintro ⟨d,nd⟩
+      have upper := min_div a (show 1 < 3 by decide) d
+      have := h.1.1
+      have : root i ≠ 2 := mt (row2 hi).mp nd
+      omega
+  · have : i = 1 := by omega
+    subst i
+    simp [root]
+
+/-- All four counts, including incomplete periods at the cutoff. -/
+theorem shifted (N : Nat) :
+    sizeAt root N 2 = N / 2 ∧ sizeAt root N 3 + N / 6 = N / 3 ∧
+    sizeAt reassigned N 2 + N / 12 = sizeAt root N 2 ∧
+    sizeAt reassigned N 3 = sizeAt root N 3 + N / 12 := by
+  unfold sizeAt
+  rw [← row N 2, ← row N 6, ← row N 3, ← row N 12, ← DivisibilityWalk.Finite.split,
+      ← DivisibilityWalk.Finite.split, ← DivisibilityWalk.Finite.split]
+  refine ⟨?_,?_,?_,?_⟩ <;> apply S_congr <;> intro i hi _
+  all_goals
+    have two := row2 hi
+    have three := row3 hi
+    simp only [mark, hit, reassigned]
+    repeat' first | omega | split
+
+theorem unchanged (N p : Nat) (hp : p ≠ 2) (hq : p ≠ 3) :
+    sizeAt reassigned N p = sizeAt root N p := by
+  apply S_congr
+  intro i hi _
+  have two := row2 hi
+  simp only [mark, reassigned]
+  repeat' first | omega | split
+
+theorem shift_square (m : Nat) :
+   let score := fun f => sizeAt f (12*m) 2 ^ 2 + sizeAt f (12*m) 3 ^ 2
+   score root = score reassigned + 6*m^2 := by
+  obtain ⟨a,b,c,d⟩ := shifted (12*m)
+  dsimp
+  rw [show sizeAt root (12*m) 2 = 6*m by omega,
+      show sizeAt root (12*m) 3 = 2*m by omega,
+      show sizeAt reassigned (12*m) 2 = 5*m by omega,
+      show sizeAt reassigned (12*m) 3 = 3*m by omega]
+  simp only [Nat.mul_pow]
+  omega
+
+theorem limiting_difference :
+    (1/2 : Rat)^2 + (1/6 : Rat)^2 - ((5/12 : Rat)^2 + (1/4 : Rat)^2) = 1/24 := by
+  decide +kernel
+
+end Twelve
+
 end Sieve.Prune.Walk
