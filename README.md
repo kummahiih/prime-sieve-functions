@@ -1,6 +1,6 @@
 # Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements
 
-**Pauli Rikula** · certXiv 2612.00128 · Version 2 manuscript · 19 December 2026
+**Pauli Rikula** · certXiv 2612.00128 · Version 3 · 19 December 2026
 
 [Read the paper](paper/sieve-family.pdf) · [LaTeX](paper/sieve-family.tex) · [References](paper/references.bib) · [Proof and evidence map](CLAIM_MAP.md) · [Certificate](expected-output.txt)
 
@@ -10,13 +10,29 @@ For the known ordered pruning family, can we recover how many primes have acted 
 - The **absolute hub probability** alone distinguishes stages by strict monotonicity (Theorem 2).
 - Outside this family even the labelled degrees can coincide for different edge assignments. Change only the parent of 12 from 2 to 3 in one graph and only that of 18 in another. Every labelled degree agrees for every cutoff at least 18.
 
-These conclusions assume exact limiting observations. They give no error guarantee for finite samples. The decoder recovers the processed primes $D$ and the integers $U$ divisible by none of them. Unique factorization then gives the classical identity
+Theorem 1 assumes exact limiting observations. Theorems 1A and 1B treat corrupted ratios and agreement samples separately. The decoder recovers the processed primes $D$ and the integers $U$ divisible by none of them. Unique factorization then gives the classical identity
 
 ```math
 \mathcal I(s)=\left(\sum_{n\in U}n^{-s}\right)\prod_{p\in D}(1-p^{-s})^{-1}=\zeta(s),\qquad s\gt1.
 ```
 
 Initially the sum supplies the whole series. Each pruning step moves one geometric factor from the sum to the product. At full pruning only 1 remains in $U$, and the product is the full Euler product. Among agreements, the limiting fraction at the hub increases strictly with pruning (Theorem 2).
+
+## How much information survives noise?
+
+**Corrupted ratios (Theorem 1A).** Suppose every entry keeps its original rank slot. Allow up to $e$ arbitrary errors and $d$ marked erasures. Write $p$ for the next unprocessed prime and $c=(1-1/p)^k$. If all other raw ratios have relative error at most $\eta<(1-c)/(1+c)$, then exactly $r+2+2e+d$ slots are needed in the worst case to distinguish stage $r$ from every alternative. At that length the tolerance is sharp. For two walkers after 2 and 3 have acted, one arbitrary error costs two extra slots, giving six in total, if $\eta<9/41$.
+
+**Independent samples (Theorem 1B).** Pick a prime $P$ and ask which primes through $P$ have acted. In a batch of independent agreement locations, count how many different locations occur. The batch A, B, A, C, B gives three. Averaging this count over batches and comparing to the known model means achieves the optimal order of sample size, even compared with an observer who reads every integer label. For the limiting law and fixed $k\ge2$ that order is
+
+$$
+(P\log P)^{k+1}\log(1/\delta),\qquad 0<\delta\le 1/8.
+$$
+
+Here $\delta$ is the maximum error probability. We count accepted independent agreements. The result gives no runtime bound or guarantee for successive observations of a single walk.
+
+**Finite graph (Appendix F).** At 1,000 vertices with two walkers, 262,000 agreements suffice to tell whether neither, just 2, or both 2 and 3 have acted, with less than 5% error. The procedure compares the fourth highest count with the highest. The bound is conservative. [Tests](tests/test_recovery.py) include a smaller graph where the corresponding single statistic for three primes does not separate every stage.
+
+This revision extends the [version 2 sources](https://github.com/kummahiih/prime-sieve-functions/tree/4d5c338f062a47a7be0fe90bbe75b97e09a0a480). The statistical proofs are in the paper. The formalized steps and their assumptions are listed in the [evidence map](CLAIM_MAP.md).
 
 ## Recovering the primes with two walkers
 
@@ -102,7 +118,7 @@ For $k$ independent uniform integers from 2 through $N$, the limiting probabilit
 - **Theorem 6, Section 12.** The finite capacity inequalities have direct antecedents in [Artstein](https://doi.org/10.1007/BF02762891) and [Alaei et al.](https://doi.org/10.1287/moor.2018.0958). The paper constructs one deterministic assignment for all cutoffs attaining the specified limiting prime degree fractions, with parent $p$ satisfying $p^2\le n$ at each composite $n$.
 - **Theorems 7–8, Sections 13–15.** At a fixed cutoff $N$ we allow $p^2\le N$. For $N=10^6$ the optimal two-walker law in that class transfers 64,085 multiples of six from 2 to 3. Section 15 records the two candidate denominators, active-prime sign margins and distance intervals. A single assignment satisfying the stronger square restriction attains both the finite optimum at this cutoff and the limiting optimum.
 
-Section 16 separates the finite Lean statements, their hypotheses, the numerical checks and the written proofs. Section 17 compares the results with earlier work. Appendices A–D cover the lattice, expression cost, moment reconstruction and additional checks.
+Section 16 separates the finite Lean statements, their hypotheses, the numerical checks and the written proofs. Section 17 compares the results with earlier work. Appendices A–D cover the lattice, expression cost, moment reconstruction and additional checks. Appendices E and F prove the sampling results for the limiting law and the finite graph respectively.
 
 ## Reproduce the results
 
@@ -115,7 +131,7 @@ python3 -I -S -B -m unittest discover -s tests -v
 
 The verifier fails on an incorrect sign, a wrong coefficient or an interval too wide to certify a printed rounding. The [independent tests](tests/test_sieve_family.py) enumerate small graphs, simultaneous walker steps, common neighbors and common divisors. They also test reconstruction of the value at $s=3/2$ from integer powers. The [workflow](.github/workflows/verify.yml) runs both commands on Python 3.10 and 3.12 and compares every line of the replay against [expected-output.txt](expected-output.txt).
 
-For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 18 modules in the kernel.
+For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 22 modules in the kernel.
 
 ```bash
 bash check-lean.sh
@@ -131,7 +147,7 @@ pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 ```
 
-The source embeds its bibliography and plot. The [evidence manifest](EVIDENCE.sha256) covers all 18 Lean sources, Lake configuration, the replay commands, Python sources and expected output. Run the following from the repository root to verify the inputs.
+The source embeds its bibliography and plot. The [evidence manifest](EVIDENCE.sha256) covers all 22 Lean sources, Lake configuration, the replay commands, Python sources and expected output. Run the following from the repository root to verify the inputs.
 
 ```sh
 sha256sum -c EVIDENCE.sha256

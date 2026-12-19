@@ -1,3 +1,6 @@
+N=1000 fourth degrees (initial, after 2, after 3, final) 251 100 67 67
+262000 independent agreements, worst-case error < 1/20 (degree-17 exponential certificate)
+Finite illustration at N=100: occupancy means decrease for k=2,3,4 and batches of 2,5,11
 Selected stages at every N from 2 through 200 passed.
 Full degree formula, stationarity and conditional laws for k=2,3,5 passed.
 N=15 common-neighbor totals for full, after 2, least prime, transfer at 6 and square rows: 382 298 290 284 240

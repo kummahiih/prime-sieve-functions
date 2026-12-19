@@ -204,3 +204,25 @@ theorem final_edges {t i j : Nat} (hi : 0 < i) (hj : 0 < j)
   simp [off,Keep,u,a,b]
 
 end Sieve.Prune
+
+namespace Sieve.Prune
+
+/-- A labelled edge queries whether p has acted. Take p*q ≤ N in the
+finite graph. Here t is the last prime VALUE processed, or 0 initially. -/
+theorem marker {p q t : Nat} (hp : Prime p) (hq : Prime q) (lt : p < q) :
+    RowAt t q (p*q) ↔ t < p := by
+  constructor
+  · intro h
+    exact Nat.lt_of_not_ge (fun ge => h.2.2.2 _ hp ge lt (Nat.dvd_mul_right p q))
+  · intro h
+    have pq : q < p*q := by
+      rw [Nat.mul_comm]
+      exact mul_lt hq.1 hp.1
+    refine ⟨hq.1,pq,Nat.dvd_mul_left q p,?_⟩
+    intro a ha atMost small d
+    rcases prime_mul ha d with left | right
+    · have := prime_dvd ha hp left
+      omega
+    · have := prime_dvd ha hq right
+      omega
+end Sieve.Prune

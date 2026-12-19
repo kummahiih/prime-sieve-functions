@@ -398,7 +398,48 @@ def limits(primes, n):
            ceil(HI*Q**2, 4*xl*xl) - LO, "0.19188883")
 
 
+
+def recovery_check():
+    """Anonymous rank and occupancy examples with exact rational arithmetic."""
+    n = 1000
+    full, thin, _, primes = graph(n)
+    total = sum(d*d for d in full)
+    ranks = []
+    for t in (0, 2, 3):
+        deg = [0]*(n+1)
+        for i,j in stage_edges(n, t, primes[:2]):
+            deg[i] += 1
+            deg[j] += 1
+        ranks.append(sorted(deg, reverse=True)[3])
+    ranks.append(sorted(thin, reverse=True)[3])
+    check(ranks == [251,100,67,67] and total == 1720474, "fourth degree")
+    gap = min(a-b for a,b in zip(ranks[:2],ranks[1:3]))
+    u = Fraction(262000*gap**2,16*total)
+    term = s = Fraction(1)
+    for i in range(1,18):
+        term *= u/i
+        s += term
+    check(s*ranks[-1]**2 > 80*total, "exponential tail upper bound")
+    print("N=1000 fourth degrees (initial, after 2, after 3, final)", *ranks)
+    print("262000 independent agreements, worst-case error < 1/20 (degree-17 exponential certificate)")
+    for k in (2,3,4):
+        for L in (2,5,11):
+            n = 100
+            _, _, _, primes = graph(n)
+            means = []
+            for t in (0,2,3,5,7):
+                deg = [0]*(n+1)
+                for i,j in stage_edges(n,t,primes[:4]):
+                    deg[i] += 1
+                    deg[j] += 1
+                den = sum(d**k for d in deg)
+                means.append(sum(1-(1-Fraction(d**k,den))**L for d in deg))
+            check(all(a>b for a,b in zip(means,means[1:])), "small occupancy example")
+    print("Finite illustration at N=100: occupancy means decrease for k=2,3,4 and batches of 2,5,11")
+
+
 def main():
+    recovery_check()
     check_edges()
     check_common_neighbors()
     check_common_prime()

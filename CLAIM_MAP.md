@@ -2,7 +2,7 @@
 
 **Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements**
 
-Version 2 of certXiv 2612.00128
+Version 3 of certXiv 2612.00128
 
 [Manuscript](paper/sieve-family.pdf) · [Lean sources](lean/LatticeFiltration/Sieve/) · [Numerical verifier](verify_sieve_family.py) · [Expected output](expected-output.txt) · [Tests](tests/)
 
@@ -13,6 +13,9 @@ Lean checks the finite statements in the middle column under their stated hypoth
 | Claim | Lean evidence | Other evidence and scope |
 | --- | --- | --- |
 | **1. Recovering the pruning stage** | [Decode](lean/LatticeFiltration/Sieve/Decode.lean) proves `first_failure`, `test`, `correct`, `identifiable_scaled`, `realizable` and `first_two`. The finite decoder assumes `Prefix` as detailed below. | The paper derives the exact limiting weights, orders them, handles full pruning, proves the sharp ratio prefix length and applies unique factorization. [Decoder tests](tests/test_decode.py) reconstruct the integers through 257 at stages 0 through 53. |
+| **1A. Errors and erasures** | [Stages](lean/LatticeFiltration/Sieve/Stages.lean) proves `marker`. [Margin](lean/LatticeFiltration/Sieve/Margin.lean) proves `exact_margin`, `integral_test` and `relative_bands`. [RankOrder](lean/LatticeFiltration/Sieve/RankOrder.lean) proves `compareStages` and `ratio_eq_iff` under transition hypotheses. [Correction](lean/LatticeFiltration/Sieve/Correction.lean) proves `sharp` for exact symbols. | The paper supplies the ordered survivor lists and the real weights, extends the comparison through full pruning, combines relative error with erasures and substitutions, and proves sharpness at the tolerance boundary. |
+| **1B. Independent samples in the limit** | [Occupancy](lean/LatticeFiltration/Sieve/Occupancy.lean) proves `buffer`, `sandwich`, `normalized` and `strict_transfer` for finite data under explicit hypotheses. | The proof of the rate in Appendix E is analytic. It includes concavity, the variance estimate, prime counts, decoding, confidence amplification and the lower bound with labels. The verifier checks finite examples of the count statistic. |
+| **Appendix F. Finite graph** | No formal probability claim. | The paper proves concentration for sorted counts and the decision guarantee. The verifier checks the 1,000-vertex constants by exact arithmetic. [Additional tests](tests/test_recovery.py) cover the numerical example and a tied rank. |
 | **2. Degree power sums across stages** | [Stages](lean/LatticeFiltration/Sieve/Stages.lean) proves `cofactor`, `outgoing`, `sieve_at_every_stage`, `uncut`, `moment_chain` and `final_edges`. [Walk](lean/LatticeFiltration/Sieve/Walk.lean) proves `stage_law`. | The finite moments are nonincreasing at integer exponents. The paper derives the real-power formula, strict decrease of limiting values, Euler product and convergence when the number of processed primes grows with the graph. |
 | **3. Endpoint and scaling near one** | The finite row identities used to obtain the series are checked as in Theorem 2. | Analytic proof in the paper. Mertens’ estimates, the tail integral, the entropy conclusion and the simultaneous limit lie outside the Lean development. The verifier checks selected values at exponent two. |
 | **4. Minimum number of products** | [Packing](lean/LatticeFiltration/Sieve/Packing.lean) proves `lower_frame`. [Equation](lean/LatticeFiltration/Sieve/Equation.lean) proves `framed_realized`, `frame_ports`, `costs` and `optimize_frame`. | The lower bound uses the positive expression language and a supplied prime ℓ with √N < ℓ ≤ N. The paper supplies this prime by Bertrand’s postulate or direct inspection for small N. The cost counts binary products with free groups and sums. |
@@ -21,7 +24,7 @@ Lean checks the finite statements in the middle column under their stated hypoth
 | **7. Minimum distance at one million labels** | [Collision](lean/LatticeFiltration/Sieve/Collision.lean) proves `cap_moment`, `low_certificate` and `high_certificate` under the hypotheses below. | The paper selects the two events, verifies the application to competing assignments and proves optimality. The verifier checks both candidates, active-prime signs and outward-rounded distances. |
 | **8. Limiting minimum distance** | The finite moment comparison in Theorem 7 is available in Lean. | The paper proves the limiting lower bound, uniqueness of the crossing, attainment and convergence of the optimizing degree fraction. The verifier bounds the omitted prime tail and brackets the crossing by bisection. |
 
-## Three conditional proofs
+## Hypotheses behind the finite proofs
 
 ### Theorem 1 — input to the decoder
 
@@ -37,6 +40,12 @@ Only the mass and the weights are inputs to `decode`. The theorem `correct` retu
 The paper shows why the graph supplies these hypotheses. Its lower bound of r + 2 counts **only an initial segment of the ordered non-hub ratios**. The first r + 1 ratios coincide with those of every later stage. Absolute hub probabilities already distinguish the stages by Theorem 2. The ordered-family promise is essential for interpreting the output as the arithmetic stage.
 
 The paper compares moving only 12 and moving only 18 from parent 2 to parent 3. The labelled assignments differ, yet the degree of every label agrees for all N ≥ 18. Moving all multiples of 12 or all integers congruent to 6 modulo 12 starting at 18 instead yields distinct positive-density transfers with the same limiting degrees after normalization. These are statements about labelled assignments. The proofs are in prose, with finite examples checked in [Python](tests/).
+
+### Theorems 1A and 1B — where the written proofs enter
+
+The transition in RankOrder uses weights after common rescaling and a strictly increasing map of surviving indices which skips the first index. Section 4 derives these hypotheses by deleting multiples of the next prime. Correction characterizes ambiguous reports for exact surviving symbols in a fixed prefix, with the positions of erasures visible. Margin checks integer inequalities after denominators have been cleared. These results address a list with fixed rank slots.
+
+For independent samples the observer only needs to recognize repeats within each batch. The finite inequalities in Occupancy take scaled mass bounds, signs and slope comparisons as hypotheses. Appendix E derives the slope inequalities from the concavity of the presence probability, deals with a countable alphabet and proves the matching sample bounds. Neither the order of growth nor the finite sampling guarantee is a Lean theorem.
 
 ### Theorem 6 — from requests to assignments
 
@@ -90,3 +99,5 @@ python3 -I -S -B verify_sieve_family.py
 Compare the last command’s output with [expected-output.txt](expected-output.txt). The stage index r in the paper counts processed primes. In Lean, `RowAt` uses their last prime value t, with t = 0 at the initial stage.
 
 The version 1 manuscript cited [03133af](https://github.com/kummahiih/prime-sieve-functions/tree/03133af32d8eda1e4053cd66fda8486a35d226ea). The journal reported a replay of [4bc6754](https://github.com/kummahiih/prime-sieve-functions/tree/4bc675451c183bc357579c506cbfe80c48798ca8). The [comparison](https://github.com/kummahiih/prime-sieve-functions/compare/03133af32d8eda1e4053cd66fda8486a35d226ea...4bc675451c183bc357579c506cbfe80c48798ca8) changes only `README.md`, `CLAIM_MAP.md`, `paper/sieve-family.tex` and `paper/sieve-family.pdf`. The Lean sources, Python verifier, tests and expected output were identical at those two revisions. Version 2 adds the candidate sign and distance certificates, an all-cutoff schedule, finite Lean proofs for that schedule and additional tests. [EVIDENCE.sha256](EVIDENCE.sha256) identifies the files used for verification independently of the typeset article.
+
+This revision is based on the [published version 2 sources](https://github.com/kummahiih/prime-sieve-functions/tree/4d5c338f062a47a7be0fe90bbe75b97e09a0a480). The additional checks in version 3 require a new replay. The evidence manifest identifies the exact verification inputs.

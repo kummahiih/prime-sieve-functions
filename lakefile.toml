@@ -1,5 +1,5 @@
 name = "prime_sieve_functions"
-version = "0.2.0"
+version = "0.3.0"
 srcDir = "lean"
 description = "Finite proofs for Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements"
 defaultTargets = ["LatticeFiltration"]
