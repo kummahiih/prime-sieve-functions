@@ -1,8 +1,12 @@
 # Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements
 
-**Pauli Rikula** · certXiv 2612.00128 · Version 3 · 19 December 2026
+**Pauli Rikula** · certXiv 2612.00128 · v4 · 19 December 2026
 
 [Read the paper](paper/sieve-family.pdf) · [LaTeX](paper/sieve-family.tex) · [References](paper/references.bib) · [Proof and evidence map](CLAIM_MAP.md) · [Certificate](expected-output.txt)
+
+This revision follows the exact decoder through noisy ranks to anonymous sampling. Sections 1–4 and Appendices E–F are on pages 1–12. The supplementary material starts on page 13 and the verification index on page 28.
+
+[Revision notes](v4-review.md) · [Claim mappings](claim-mappings.json) · [Verification index](evidence/index.json) · [Source checks](evidence/SOURCES.md) · [Replay provenance](evidence/provenance.json)
 
 For the known ordered pruning family, can we recover how many primes have acted from the ranked locations where independent stationary walkers agree? **Theorem 1** identifies the stage from the exact limiting law, with known walker count $k\ge2$ and the labels hidden. The answer depends on what is observed.
 
@@ -32,7 +36,7 @@ Here $\delta$ is the maximum error probability. We count accepted independent ag
 
 **Finite graph (Appendix F).** At 1,000 vertices with two walkers, 262,000 agreements suffice to tell whether neither, just 2, or both 2 and 3 have acted, with less than 5% error. The procedure compares the fourth highest count with the highest. The bound is conservative. [Tests](tests/test_recovery.py) include a smaller graph where the corresponding single statistic for three primes does not separate every stage.
 
-This revision extends the [version 2 sources](https://github.com/kummahiih/prime-sieve-functions/tree/4d5c338f062a47a7be0fe90bbe75b97e09a0a480). The statistical proofs are in the paper. The formalized steps and their assumptions are listed in the [evidence map](CLAIM_MAP.md).
+This revision extends the [version 3 sources](https://github.com/kummahiih/prime-sieve-functions/tree/99f171f802abaf054b9f870d349d0d259cf5821d). The [Zenodo deposit](https://doi.org/10.5281/zenodo.25419852) concerns the earlier edition. The statistical proofs are in the paper. The formalized steps and their assumptions are listed in the [evidence map](CLAIM_MAP.md).
 
 ## Recovering the primes with two walkers
 
@@ -54,7 +58,7 @@ Sections 1–4 state and prove Theorem 1 for any known number of walkers $k\ge 2
 
 ## From edges to a function
 
-In a simple undirected graph on the labels 1 through $N$, join the hub 1 to every other vertex. Each walker chooses a neighbor uniformly. Start the walkers independently at stationarity, so the probability of label $x$ is its degree $d_x$ divided by the total degree $D_N$. At a fixed time, the probability that all $k$ walkers are at $x$ is $(d_x/D_N)^k$. Let $C_k$ mean agreement and let $X$ be the common label. The hub has degree $d_1=N-1$, so equation (2) gives
+In a simple undirected graph on the labels 1 through $N$, join the hub 1 to every other vertex. Each walker chooses a neighbor uniformly. Start the walkers independently at stationarity, so the probability of label $x$ is its degree $d_x$ divided by the total degree $D_N$. At a fixed time, the probability that all $k$ walkers are at $x$ is $(d_x/D_N)^k$. Let $C_k$ mean agreement and let $X$ be the common label. The hub has degree $d_1=N-1$, so equation (1) gives
 
 ```math
 H_{G,N}(k)=\frac{1}{\Pr(X=1\mid C_k)}
@@ -120,6 +124,12 @@ For $k$ independent uniform integers from 2 through $N$, the limiting probabilit
 
 Section 16 separates the finite Lean statements, their hypotheses, the numerical checks and the written proofs. Section 17 compares the results with earlier work. Appendices A–D cover the lattice, expression cost, moment reconstruction and additional checks. Appendices E and F prove the sampling results for the limiting law and the finite graph respectively.
 
+## Evidence by edition
+
+The historical certXiv TCB-2 sandbox replay covers the v3 Python verifier. The manifest, verifier and expected output in this package are byte-identical to their v3 counterparts. The [local run](evidence/verifier-output.txt) matches that output exactly. The [24 unit tests](evidence/python-tests.txt) and [Lean replay of 23 modules](evidence/lean-replay.txt) are separate local checks. The journal maintains its own replay status for each edition.
+
+The [claim file](claim-mappings.json) retains all 14 original keys and adds subsidiary statements with their assumptions. Fourteen finite claims name a single fully qualified Lean theorem each. The [index](evidence/index.json) associates every claim with a page and source line. Additional finite results are distinguished from direct declarations and logical dependencies. The [Lean catalogue](evidence/declarations.json) gives 52 signatures and seven supporting definitions, including the decoder input, transition and quota predicates. Generic graph algebra is recorded only as part of the project build.
+
 ## Reproduce the results
 
 Use a checkout of this repository, with the working directory at its root. The [verification script](verify_sieve_family.py) uses only the Python standard library. The [manifest](certxiv.json) selects that script. It runs without a network connection, input files or a writable working directory.
@@ -131,10 +141,12 @@ python3 -I -S -B -m unittest discover -s tests -v
 
 The verifier fails on an incorrect sign, a wrong coefficient or an interval too wide to certify a printed rounding. The [independent tests](tests/test_sieve_family.py) enumerate small graphs, simultaneous walker steps, common neighbors and common divisors. They also test reconstruction of the value at $s=3/2$ from integer powers. The [workflow](.github/workflows/verify.yml) runs both commands on Python 3.10 and 3.12 and compares every line of the replay against [expected-output.txt](expected-output.txt).
 
-For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 22 modules in the kernel.
+For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The first command builds the project and replays all 23 modules in the kernel. The other commands regenerate the signature catalogue from Lean and validate the paper-specific mappings.
 
 ```bash
 bash check-lean.sh
+python3 -I -S -B evidence/declaration_index.py
+python3 -I -S -B evidence/check_index.py
 ```
 
 [Walk.lean](lean/LatticeFiltration/Sieve/Walk.lean) proves the finite counting identity for a general symmetric graph with a universal hub. It specializes the law to every pruning stage and counts tuples sharing a least prime divisor. [Zeta.lean](lean/LatticeFiltration/Sieve/Zeta.lean) bounds the finite error between the graph sum and the count of common divisors for every integer power at least two. The paper proves convergence, including the extension to real exponents. The [evidence map](CLAIM_MAP.md) lists the scope of each proof.
@@ -147,7 +159,7 @@ pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 ```
 
-The source embeds its bibliography and plot. The [evidence manifest](EVIDENCE.sha256) covers all 22 Lean sources, Lake configuration, the replay commands, Python sources and expected output. Run the following from the repository root to verify the inputs.
+The source embeds its bibliography and plot. The [evidence manifest](EVIDENCE.sha256) covers the original contents of this package, including the supplied PDF. Check it before rebuilding the paper, since PDF metadata may vary. Run the following from the repository root to verify the inputs.
 
 ```sh
 sha256sum -c EVIDENCE.sha256

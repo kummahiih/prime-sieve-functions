@@ -1,0 +1,29 @@
+test_finite_stages_and_unique_expansion (test_decode.DecodeTests.test_finite_stages_and_unique_expansion) ... ok
+test_from_period_counts (test_decode.DecodeTests.test_from_period_counts) ... ok
+test_indistinguishable_prefixes (test_decode.DecodeTests.test_indistinguishable_prefixes) ... ok
+test_reject_nonsquare_ratio (test_decode.DecodeTests.test_reject_nonsquare_ratio) ... ok
+test_leading_degrees_and_competitors (test_finite_inputs.FiniteInputTests.test_leading_degrees_and_competitors) ... ok
+test_squared_norm_by_divisor_pairs (test_finite_inputs.FiniteInputTests.test_squared_norm_by_divisor_pairs) ... ok
+test_taylor_separation (test_finite_inputs.FiniteInputTests.test_taylor_separation) ... ok
+test_exact_prefix_hamming_distance (test_recovery.RecoveryTests.test_exact_prefix_hamming_distance) ... ok
+test_finite_rank_tie_despite_different_graphs (test_recovery.RecoveryTests.test_finite_rank_tie_despite_different_graphs) ... ok
+test_finite_templates_and_sample_certificate (test_recovery.RecoveryTests.test_finite_templates_and_sample_certificate) ... ok
+test_sharp_relative_band_with_substitutions_and_erasures (test_recovery.RecoveryTests.test_sharp_relative_band_with_substitutions_and_erasures) ... ok
+test_candidate_sign_margins (test_sieve_family.FamilyTests.test_candidate_sign_margins) ... ok
+test_category_expression (test_sieve_family.FamilyTests.test_category_expression) ... ok
+test_conditioning_by_enumerating_independent_steps (test_sieve_family.FamilyTests.test_conditioning_by_enumerating_independent_steps) ... ok
+test_distinct_parents_same_labelled_degrees (test_sieve_family.FamilyTests.test_distinct_parents_same_labelled_degrees) ... ok
+test_filtration_and_transfer_at_six (test_sieve_family.FamilyTests.test_filtration_and_transfer_at_six) ... ok
+test_fully_pruned_moment (test_sieve_family.FamilyTests.test_fully_pruned_moment) ... ok
+test_mean_number_of_common_divisors (test_sieve_family.FamilyTests.test_mean_number_of_common_divisors) ... ok
+test_nested_realization (test_sieve_family.FamilyTests.test_nested_realization) ... ok
+test_pruned_reciprocal_by_least_divisor_tuples (test_sieve_family.FamilyTests.test_pruned_reciprocal_by_least_divisor_tuples) ... ok
+test_real_exponent_from_integer_observations (test_sieve_family.FamilyTests.test_real_exponent_from_integer_observations) ... ok
+test_reciprocal_bounds_enclose_exact_integral_estimates (test_sieve_family.FamilyTests.test_reciprocal_bounds_enclose_exact_integral_estimates) ... ok
+test_stages_against_divisor_lists (test_sieve_family.FamilyTests.test_stages_against_divisor_lists) ... ok
+test_transfer_multiples_of_twelve (test_sieve_family.FamilyTests.test_transfer_multiples_of_twelve) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.933s
+
+OK

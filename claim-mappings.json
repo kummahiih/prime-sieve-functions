@@ -1,0 +1,566 @@
+{
+  "claim_mappings": [
+    {
+      "key": "hub-law",
+      "statement": "The finite agreement mass is positive and its reciprocal conditional hub mass equals the degree moment divided by the hub degree power.",
+      "quote": "\\lead{Walk.} \\texttt{Sieve.Prune.Walk.hub\\_law} assumes $N\\ge2$, a symmetric matrix of natural numbers, first row sum $N-1$ and a positive integer walker count. It proves positive agreement mass and the reciprocal hub identity.",
+      "assumptions": [
+        "N ≥ 2. A is a symmetric natural-valued matrix, its first row sums to N−1, and the number of walkers is k+1 with k natural."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.Walk.hub_law"
+    },
+    {
+      "key": "agreement",
+      "statement": "Conditioned on agreement, the common label has probability proportional to the kth power of its degree.",
+      "quote": "Start $k\\ge2$ walkers independently this way. At a fixed time let $C_k$ be the event that all occupy one vertex and let $X$ be their common label on this event. Independence gives probability $(d_x/D)^k$ for agreement at $x$. Dividing by the sum of these probabilities gives\n\\begin{equation}\n P_{N,k}(x)=\\Prob(X=x\\mid C_k)\n =\\frac{d_x^k}{\\sum_y d_y^k},\n \\qquad\n \\boxed{\\displaystyle\\frac1{P_{N,k}(1)}=\\sum_x\\left(\\frac{d_x}{N-1}\\right)^k.}\n \\label{eq:law}\n\\end{equation}",
+      "assumptions": [
+        "Independent stationary uniform-neighbor walks at one fixed time, k at least 2, universal hub."
+      ],
+      "dependencies": [
+        "hub-law"
+      ],
+      "references": [
+        "markov"
+      ]
+    },
+    {
+      "key": "limiting-law",
+      "statement": "At exponent k≥2 the limiting conditional law assigns mass w_x^k divided by the sum of these powers.",
+      "quote": "The triangle inequality in $\\ell^s$ now gives $F_G(s)=\\sum_x w_x^s$. At $s=k$ the limiting common-label law is $w_x^k/F_G(k)$. Convergence holds in total variation since pointwise convergence to a probability law controls every finite prefix and hence the remaining tail. The hub has $w_1=1$, while $w_x\\le 1/2$ for every $x>1$.",
+      "assumptions": [
+        "Retained divisibility edges with hub 1. Each outgoing degree divided by N converges at each fixed label."
+      ],
+      "dependencies": [
+        "agreement"
+      ]
+    },
+    {
+      "key": "weights",
+      "statement": "The positive non-hub weights consist of processed prime weights followed by the residual reciprocals scaled by W_r.",
+      "quote": "At finite stage $r$, put $\\mathcal R_r=\\mathcal U\\setminus\\{1\\}$. Each processed prime $p_i$ keeps the multiples missed by all smaller primes. Its limiting weight is $b_i$. Each $x\\in\\mathcal R_r$ keeps those multiples $xj$ for which $j$ also avoids the processed primes, giving weight $W_r/x$. Excluding the label itself does not affect a density. All other non-hub rows have no outgoing arrows. At full pruning only the prime rows and the hub survive in the limit.",
+      "assumptions": [
+        "Primes act in order. Densities come from the residue count over one period."
+      ],
+      "dependencies": [
+        "limiting-law"
+      ],
+      "background": [
+        "lichtman"
+      ]
+    },
+    {
+      "key": "prefix-decoder",
+      "statement": "The integer decoder returns some (ps,p,q).",
+      "quote": "\\lead{Decoder.} \\texttt{Sieve.Prune.Decode.correct} assumes \\texttt{Prefix} on integer data after common scaling. Each processed prime $t$ has $R=at$ and leaves $R-a$. At the boundary, $R=ap=bq>0$ for primes $p<q$. The decoder returns the processed list and $(p,q)$. Section 3 supplies this prefix. The inequality $q<2p$ enters the separate identification of the first two survivors.",
+      "assumptions": [
+        "Sieve.Prune.Decode.Prefix p q R ws ps on natural data. Each processed prime t satisfies R=a·t and the remaining prefix starts at R−a.",
+        "At the boundary R=a·p=b·q>0 for primes p<q. Entries after this pair are unrestricted. No Bertrand bound is assumed by this declaration."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.Decode.correct"
+    },
+    {
+      "key": "boundary",
+      "statement": "The first untreated prime and its successor are the first two surviving integers above 1. The test stops there.",
+      "quote": "At the first unprocessed prime $p=p_{r+1}$ put $q=p_{r+2}$. The first two integers in $\\mathcal R_r$ are $p,q$. Indeed a composite there is at least $p^2$, whereas $q<2p\\le p^2$ by Bertrand's postulate. Consequently $a_i=R/p$, $a_{i+1}=R/q$ and $T=q(p-1)/p$ is nonintegral since $p\\nmid q$. Thus the procedure stops exactly here. At full pruning it records every prime in turn and never halts.",
+      "assumptions": [
+        "Finite stage with consecutive primes p<q. Bertrand gives q<2p, and every surviving composite is at least p²."
+      ],
+      "dependencies": [
+        "weights"
+      ]
+    },
+    {
+      "key": "prefix-obstruction",
+      "statement": "The first r+1 rooted ratios coincide with all later stages.",
+      "quote": "The first $r+1$ weights are $b_1,\\ldots,b_{r+1}$, the same as at every later stage. These ratios cannot distinguish the stages. The next weight is $W_r/p_{r+2}$ at stage $r$ and $W_{r+1}/p_{r+2}$ at every later stage. The first failed test uses exactly this extra weight and also distinguishes $r$ from earlier stages.",
+      "assumptions": [
+        "Finite r, exact ratios to the hub in rank order."
+      ],
+      "dependencies": [
+        "weights"
+      ]
+    },
+    {
+      "key": "reconstruction",
+      "statement": "A finite ordered stage r requires exactly r+2 leading ratios. No finite prefix certifies full pruning.",
+      "quote": "\\lead{Theorem 1.} In this family, for known integer $k\\ge2$, the ordered ratios $u_i/u_0$ for $i\\ge1$ determine the pruning stage and hence the processed primes $\\mathcal D$ and the integers $\\mathcal U$ divisible by none of them. A finite stage $r$ requires exactly $r+2$ ratios when only prefixes are available. No finite prefix certifies full pruning.",
+      "assumptions": [
+        "Known walker count k at least 2 and known ordered family. Only exact limiting non-hub ratios to the hub are observed in ranked prefix order."
+      ],
+      "dependencies": [
+        "boundary",
+        "prefix-decoder",
+        "prefix-obstruction"
+      ]
+    },
+    {
+      "key": "ambiguity",
+      "statement": "Two different labelled assignments agree in every labelled degree for every cutoff at least 18.",
+      "quote": "Start with the least-prime assignment. In one graph change only the parent of 12 from 2 to 3. In a second graph change only the parent of 18 in the same way. Both satisfy $p^2\\le n$ for every assigned pair $(p,n)$. For every $N\\ge18$ the two graphs have the same degree at every label. Each has moved exactly one child from 2 to 3. Equation \\eqref{eq:law} gives identical agreement laws for every $k$, although the labelled edges differ. Interchanging the two leaves gives an isomorphism after labels are erased.",
+      "assumptions": [
+        "Outside the ordered family, each chosen prime divisor has square at most the child label."
+      ],
+      "dependencies": [
+        "agreement"
+      ]
+    },
+    {
+      "key": "rank-drop",
+      "statement": "Every ratio after rank r+1 falls to at most (1−1/p)^k of its former value, with equality at the first changed slot.",
+      "quote": "\\lead{Proof.} List the unclaimed integers above 1 as $n_1=p<n_2<\\cdots$. After processing $p$, the new list $m_1<m_2<\\cdots$ omits at least $n_1$, so $m_j\\ge n_{j+1}$. The first $r+1$ weights stay fixed. For $j\\ge1$ the rooted weight at rank $r+1+j$ changes from $W_r/n_{j+1}$ to $W_r(1-1/p)/m_j$. Thus for every $t>r$,\n\\[\n v_{t,i}=v_{r,i}\\quad(i\\le r+1),\\qquad\n v_{t,i}\\le c_p v_{r,i}\\quad(i\\ge r+2).\n\\]\nThe bound at $i=r+2$ is an equality since $n_2=m_1=q$ and its weight then stabilizes. Further processing cannot increase any rank, and each fixed rank eventually stabilizes, so this also covers $t=\\infty$.",
+      "assumptions": [
+        "Ordered family and known k≥2. The new survivor sequence omits the first term of the old one."
+      ],
+      "dependencies": [
+        "weights",
+        "boundary"
+      ]
+    },
+    {
+      "key": "sharp-exact",
+      "statement": "Two finite stages have no common exact-symbol report precisely when L ≥ r+2+2e+d.",
+      "quote": "\\lead{Correction.} \\texttt{SieveRank.sharp} assumes finite $r<t$, $k\\ne0$ and a width-$L$ \\texttt{Transition} at every intermediate step. The preceding slots agree. On the remaining slots the old weights are $W/n_j$ with nondecreasing $n_j$, $n_0=p>1$, $W>0$. The new weights start at $W/p$ and continue with $W(p-1)/(p n_{\\sigma(j)})$ for strictly increasing $\\sigma$ with $\\sigma(0)>0$. For common-scaled integer weights raised to $k$, no report fits both stages with $e$ errors and $d$ erasures exactly when $L\\ge r+2+2e+d$.",
+      "assumptions": [
+        "Natural stages r<t and k≠0. For every r≤u<t, SieveRank.Transition (w u) (w (u+1)) u L holds for the integer weights.",
+        "The first u slots agree. For W>0 and nondecreasing n with n(0)=p>1 the old tail is W/n(j). The new tail starts W/p and continues W(p−1)/(p n(skip(j))) for strictly increasing skip with skip(0)>0.",
+        "SieveRank.Fits permits at most e substitutions and d marked erasures on the first L powers. Relative error and the infinite stage are outside this lemma."
+      ],
+      "dependencies": [],
+      "declaration": "SieveRank.sharp"
+    },
+    {
+      "key": "errors",
+      "statement": "The sharp prefix length for e errors and d erasures is r + 2 + 2e + d under the specified relative tolerance.",
+      "quote": "\\lead{Theorem 1A.} Put $p=p_{r+1}$ for a finite stage $r$, and define\n\\[\n c_p=(1-1/p)^k,\\qquad \\eta_p=\\frac{1-c_p}{1+c_p}.\n\\]\nFor $0\\le\\eta<\\eta_p$ the shortest prefix guaranteed to distinguish $r$ from every other stage has length\n\\[\n \\boxed{L_*=r+2+2e+d.}\n\\]\nAt this length the strict tolerance is sharp. For $\\eta\\ge\\eta_p$, stages $r$ and $r+1$ can give the same report. These statements concern a guarantee at the specified stage. No prior upper bound on the stage is assumed.",
+      "assumptions": [
+        "Known ordered family and walker count. Fixed rank slots with erasures marked. Raw limiting ratios have the stated error tolerance except at erroneous and erased positions."
+      ],
+      "dependencies": [
+        "rank-drop",
+        "sharp-exact"
+      ],
+      "references": [
+        "coding"
+      ]
+    },
+    {
+      "key": "finite-transfer",
+      "statement": "On two finite lists, the sum of head gains is strictly smaller than the sum of tail losses.",
+      "quote": "\\lead{Occupancy.} \\texttt{Sieve.Prune.Occupancy.strict\\_transfer} assumes finite lists of natural pairs (transferred mass, count change) with equal positive total transferred mass. If each head gain satisfies $z\\,\\mathrm{gain}\\le A\\,\\mathrm{mass}$ and each tail loss satisfies $z\\,\\mathrm{loss}\\ge B\\,\\mathrm{mass}$ with $A<B$, total gain is smaller than total loss. Appendix E treats real masses on countably many locations.",
+      "assumptions": [
+        "Natural pairs (transferred mass, count change). Total transferred mass is positive and equal across the lists.",
+        "A<B, z times each head gain is at most A times its mass, and z times each tail loss is at least B times its mass."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.Occupancy.strict_transfer"
+    },
+    {
+      "key": "mean-drop",
+      "statement": "The mean number of distinct locations decreases strictly at every finite step and converges to the fully pruned mean.",
+      "quote": "We subtracted a constant derivative using $\\sum_i(x_i-y_i)=0$. The series is absolutely convergent since $|f'|\\le L$. All summands are nonnegative, with a positive contribution from the tail. Thus the mean decreases strictly with each finite step. For fixed $L$ it converges to the fully pruned mean by the limiting weight formulas and domination by $L/i^k$ at arithmetic label $i$.",
+      "assumptions": [
+        "Fixed L≥2 and k≥2, independent draws. The paper derives the tangent inequality for the countable law. The finite comparison is a separate analogue."
+      ],
+      "dependencies": [
+        "weights"
+      ]
+    },
+    {
+      "key": "gap",
+      "statement": "With the common batch size, the decrease g_p is bounded below by a positive constant times A/(p log A) uniformly for p≤P.",
+      "quote": "g_p:=\\mu(x)-\\mu(y)\\gg \\frac{\\pi(4A)-\\pi(2A)}{p}\n                \\gg \\frac{A}{p\\log A}.\n\\]",
+      "assumptions": [
+        "L=ceil((P/W(P))^k), A=L^(1/k)W(p)≥P, k fixed and P sufficiently large."
+      ],
+      "dependencies": [
+        "mean-drop"
+      ],
+      "references": [
+        "dlmf",
+        "mertens"
+      ]
+    },
+    {
+      "key": "variance-gap",
+      "statement": "The variance of a distinct count divided by the squared adjacent mean gap is O_k(P log P) uniformly through P.",
+      "quote": "\\lead{Uniform comparison.} Divide by the square of the gap estimate to get\n\\begin{equation}\n\\begin{aligned}\n \\frac{\\operatorname{Var}_x K}{g_p^2}\n &\\le\\frac{\\mu(x)}{g_p^2}\n \\ll \\left(\\frac{A}{\\log A}+\\frac{A^2}{p^2}\\right)\n                 \\frac{p^2\\log^2 A}{A^2}\\\\\n &=\\frac{p^2\\log A}{A}+\\log^2 A\n \\ll P\\log P .\n\\end{aligned}\n \\label{eq:costratio}\n\\end{equation}\nIndeed $p^2/A\\le P$ and $\\log A\\asymp\\log P$. The composite term loses its entire $p$-dependence except through $\\log A$.",
+      "assumptions": [
+        "For the pre-step law, Var K≤μ. The separate head, prime and composite estimates give μ≪A/log A+A²/p²."
+      ],
+      "dependencies": [
+        "gap"
+      ],
+      "references": [
+        "urns",
+        "dlmf",
+        "mertens"
+      ]
+    },
+    {
+      "key": "count-estimator",
+      "statement": "Taking the nearest model mean and amplifying by independent repetitions yields the upper bound without an extra log J.",
+      "quote": "Thus a large enough $C_k$ gives error at most $1/8$ uniformly. We bound a single deviation at the true stage. No union over the $J$ candidates or extra $\\log J$ factor is needed.\n\nRepeat the entire estimate independently $u$ times and take a majority, choosing any answer in the absence of a majority. Failure requires at least $u/2$ wrong answers, with probability at most $2^u(1/8)^{u/2}=2^{-u/2}$. Taking $u=\\lceil2\\log_2(1/\\delta)\\rceil$ proves the upper bound. This counts observations, without a claim about the time to compute the model means.",
+      "assumptions": [
+        "One unknown stage, including infinity. Only the distinct count of each independent batch is kept. The candidate means are ordered."
+      ],
+      "dependencies": [
+        "variance-gap",
+        "mean-drop"
+      ]
+    },
+    {
+      "key": "labelled-bound",
+      "statement": "The two stages adjacent to the final target prime give the matching sample lower bound even with arithmetic labels.",
+      "quote": "The affinity $\\rho=\\sum_i\\sqrt{x_i y_i}$ therefore satisfies $1-\\rho\\ll(P\\log P)^{-k-1}$. It multiplies over independent draws. Write $\\TV$ for total variation distance, half the sum of absolute differences. For $m$ draws, factor the difference of the two product laws into the sum and difference of their square roots and use Cauchy--Schwarz. This gives\n\\[\n 1-2\\delta\\le\\TV(x^{\\otimes m},y^{\\otimes m})\\le\\sqrt{1-\\rho^{2m}} .\n\\]\nThe first inequality uses the event that the estimator reports the earlier stage. Hence $m\\ge\\log(1/[4\\delta(1-\\delta)])/(-2\\log\\rho)$. For $\\delta\\le1/8$ the numerator is bounded below by a positive constant times $\\log(1/\\delta)$ and $-\\log\\rho\\ll(P\\log P)^{-k-1}$ for large $P$. This proves the matching lower bound.\\done",
+      "assumptions": [
+        "The two fully labelled conditional laws are observed through independent draws. Fixed k≥2 and 0<δ≤1/8."
+      ],
+      "dependencies": [
+        "weights"
+      ],
+      "references": [
+        "dlmf",
+        "mertens"
+      ]
+    },
+    {
+      "key": "samples",
+      "statement": "Counting distinct agreement locations in batches achieves the optimal sample order even against a lower bound allowing arithmetic labels.",
+      "quote": "\\lead{Theorem 1B.} As $P$ tends to infinity through the primes, uniformly for $0<\\delta\\le1/8$,\n\\[\n \\boxed{m_*(P,\\delta)=\\Theta_k\\!\\left((P\\log P)^{k+1}\\log(1/\\delta)\\right).}\n\\]\nThe upper bound uses only the number of different locations in each batch of a fixed size. The lower bound holds even if the arithmetic labels are visible.",
+      "assumptions": [
+        "Known fixed k≥2. Prime P=p_J tends to infinity. The target is min(r,J) with worst-case error δ in (0,1/8] over all finite stages and infinity.",
+        "The unit of cost is one accepted independent agreement from the limiting law. Within a batch only equality is observed. Across batches retain only distinct counts."
+      ],
+      "dependencies": [
+        "count-estimator",
+        "labelled-bound"
+      ],
+      "background": [
+        "unlabelled"
+      ]
+    },
+    {
+      "key": "empirical-rank",
+      "statement": "For a positive separation Δ the finite sorted-ratio rule has uniform error at most (4/b) exp(−mαΔ²/16).",
+      "quote": "\\lead{Proposition.} Suppose $\\Delta>0$. From $m\\ge1$ independent agreements sort the empirical frequencies, padding by zeros for unseen locations. Compute $\\widehat z$ using the same two ranks and report the nearest of $z_0,\\ldots,z_J$, breaking ties by the smaller index. The probability of an incorrect value of $\\min(r,J)$ is at most\n\\[\n \\frac4b \\exp\\!\\left(-m\\alpha\\Delta^2/16\\right).\n\\]",
+      "assumptions": [
+        "N≥J+2, J≥1, k≥2, m≥1 independent finite agreements. Frequencies are sorted after sampling with zeros for unseen locations."
+      ],
+      "dependencies": [
+        "agreement"
+      ]
+    },
+    {
+      "key": "fourth-inputs",
+      "statement": "The three integer count formulas give 251, 100, 67, with minimum successive gap 33.",
+      "quote": "\\lead{Degree inputs.} \\texttt{Sieve.FiniteInputs.rank\\_inputs} evaluates the three formulas at $N=1000$ in Appendix F and their minimum gap 33.",
+      "assumptions": [
+        "Fixed integer calculations with N=1000, label 4 initially and label 5 for moduli 2 and 6. This declaration does not order the graph."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.FiniteInputs.rank_inputs"
+    },
+    {
+      "key": "squared-norm",
+      "statement": "The squared sum of the 1,000 specified full-degree expressions is 1,720,474.",
+      "quote": "\\lead{Squared norm.} \\texttt{Sieve.FiniteInputs.squared\\_norm} evaluates the initial sum as $1{,}720{,}474$ using divisor pairs through 31 at $N=1000$.",
+      "assumptions": [
+        "Closed computation of the formula using Sieve.FiniteInputs.pairCount, which groups divisors through 31. The identification with graph degrees is in Appendix F."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.FiniteInputs.squared_norm"
+    },
+    {
+      "key": "taylor",
+      "statement": "Clearing the denominator of the degree-17 exponential polynomial gives the strict integer certificate for the finite bound.",
+      "quote": "\\lead{Tail bound.} \\texttt{Sieve.FiniteInputs.taylor\\_certificate} checks the strict inequality in F.3 after multiplication by the common denominator and $67^2$. Appendix F relates the polynomial to the exponential.",
+      "assumptions": [
+        "Fixed Z=1720474, U=262000·33², V=16Z. The conclusion is 80 Z·17! V^17 < 67² scaledTaylor(17,U,V)."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.FiniteInputs.taylor_certificate"
+    },
+    {
+      "key": "fourth-order",
+      "statement": "The fourth degree is 251 at stage zero, 100 at stage one and 67 at every later stage.",
+      "quote": "For completeness, consider an unlisted surviving label. Below 100, pairing divisors gives $\\tau(x)\\le 18$. The first possible $x$ is respectively 5, 7 or 7. The three upper bounds are $200+16=216$, $C_2(142)+16=87$ and $C_6(142)+16=63$. For $x\\ge100$, $\\tau(x)\\le62$ and $\\lfloor1000/x\\rfloor\\le10$, giving bounds $70,65,63$ since $C_6(10)=3$. All are strictly below the fourth degree in their row. Once 3 has acted, every surviving larger neighbor of 5 has least prime factor 5. Thus 5 keeps degree 67 thereafter, and no competitor can increase.",
+      "assumptions": [
+        "Ordered graph with N=1000. The comparison covers surviving labels below and above 100 and claimed composites."
+      ],
+      "dependencies": [
+        "fourth-inputs"
+      ]
+    },
+    {
+      "key": "finite-sampling",
+      "statement": "For two walkers at N = 1000, 262,000 independent agreements suffice to determine which of 2 and 3 have acted with error below 5 percent.",
+      "quote": "Report the closest value. Appendix F shows that 262,000 independent agreements suffice for error probability below $5\\%$ at every stage. This conservative guarantee uses one ratio. The optimal asymptotic result of Theorem 1B uses a different statistic and the limiting law. The two calculations answer different questions.",
+      "assumptions": [
+        "Ordered pruning on 1,000 labels, independently sampled agreements under stationarity, first two primes of interest."
+      ],
+      "dependencies": [
+        "empirical-rank",
+        "fourth-order",
+        "squared-norm",
+        "taylor"
+      ]
+    },
+    {
+      "key": "power-sums",
+      "statement": "The limiting normalized degree power sum decreases strictly from the zeta series to the fully pruned sum.",
+      "quote": "\\lead{Theorem 2.} For each finite $r\\ge0$ and real $s>1$ the graph limit above satisfies\n\\begin{equation}\n F_r(s)=1+\\sum_{i\\le r}b_i^s+\n W_r^s\\left(\\zeta(s)\\prod_{i\\le r}(1-p_i^{-s})-1\\right).\n \\label{eq:family}\n\\end{equation}\nFor fixed $s>1$ the sequence decreases strictly from $\\zeta(s)$ to\n\\begin{equation}\n F_\\infty(s)=\\lim_{r\\to\\infty} F_r(s)=1+\\sum_{i\\ge1} b_i^s .\n \\label{eq:endpoint}\n\\end{equation}\nFor any sequence of stage counts $r(N)\\to\\infty$ the finite graphs satisfy\n\\[\n  \\lim_{N\\to\\infty} Z_{N,r(N)}(s)=F_\\infty(s).\n\\]",
+      "assumptions": [
+        "Ordered pruning, real exponent greater than 1."
+      ],
+      "dependencies": [
+        "weights"
+      ],
+      "references": [
+        "dlmf"
+      ],
+      "background": [
+        "graph",
+        "primes",
+        "golomb",
+        "lichtman"
+      ]
+    },
+    {
+      "key": "scaling",
+      "statement": "The fully pruned series has a logarithmic correction near exponent 1. In the joint scaling limit the value tends to 2 plus the reciprocal of lambda.",
+      "quote": "\\lead{Theorem 3.} The series \\eqref{eq:endpoint} converges at $s=1$ to 2. With $\\gamma$ Euler's constant, as $h\\downarrow0$ and, separately, for fixed $\\lambda>0$ as $r\\to\\infty$,\n\\begin{align}\n 2-F_\\infty(1+h)&\\sim e^{-\\gamma}h\\log(1/h),\\label{eq:log}\\\\\n F_r(1+\\lambda W_r^2)&\\longrightarrow 2+1/\\lambda.\\label{eq:scale}\n\\end{align}",
+      "assumptions": [
+        "Positive lambda held fixed in the joint limit."
+      ],
+      "dependencies": [
+        "power-sums"
+      ],
+      "references": [
+        "mertens",
+        "dlmf"
+      ]
+    },
+    {
+      "key": "frame-cost",
+      "statement": "A concrete framed term with two products per active prime and two more for the hub minimizes product count among the specified sieve terms.",
+      "quote": "\\lead{Products.} Given a prime $\\ell\\le N$ with $\\ell^2>N$, \\texttt{Sieve.Prune.optimize\\_frame} gives an optimal symmetric sieve term retaining the hub, with two products per active prime and two more for the hub.",
+      "assumptions": [
+        "A prime ℓ with ℓ≤N<ℓ². Competitors satisfy SieveTerm, BothWays and the hub condition. The general upper construction is written in Appendix B."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.optimize_frame"
+    },
+    {
+      "key": "cost",
+      "statement": "One active prime parent per composite achieves the minimum expression cost in Appendix B.",
+      "quote": "\\lead{Theorem 4.} For $N\\ge2$, in the positive expression language of Appendix B the minimum number of binary products for a symmetric divisibility sieve retaining the hub and a proper non-unit divisor witness at each composite is $2\\pi(\\sqrt N)+2$. Every one-active-prime-parent assignment attains it.",
+      "assumptions": [
+        "N≥2 and the positive expression-tree cost model of Appendix B."
+      ],
+      "dependencies": [
+        "frame-cost"
+      ]
+    },
+    {
+      "key": "load-comparison",
+      "statement": "Assigned counts on the right list are bounded by least-prime counts on the left list.",
+      "quote": "\\lead{Prime loads.} \\texttt{Sieve.Prune.majorization} assumes a proper non-unit divisor at each composite and pairs of primes in strictly increasing columns. The left column is an initial prime segment, entrywise bounded by the right. The right column's assigned count is at most the left column's least-prime count.",
+      "assumptions": [
+        "For every composite n∈[2,N], 1<f(n)<n and f(n) divides n.",
+        "Ordered prime pairs increase strictly in both columns with left≤right in each pair. The left column includes every prime up to its largest element."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.majorization"
+    },
+    {
+      "key": "density-fallback",
+      "statement": "The largest prime divisor at most the square root of the child assigns zero limiting density to every fixed prime.",
+      "quote": "\\lead{Proof of attainability.} For a composite $n$ let $g(n)$ be its largest prime divisor at most $\\sqrt n$. For any fixed $p$, the set where $g(n)=p$ has density zero. Such an $n$ is $u$ or $uq$, where every prime factor of $u$ is at most $p$ and $q$ is prime. Indeed at most one prime factor counted with multiplicity can exceed $\\sqrt n$. For fixed $u$ the proposed set has density zero since $\\pi(x)=o(x)$. The remaining tail is bounded in density by a tail of the convergent sum $\\sum_u 1/u=\\prod_{q\\le p}(1-1/q)^{-1}$ over these smooth integers.",
+      "assumptions": [
+        "Composite inputs. For each fixed prime p, the reciprocal sum of the p-smooth numbers is finite."
+      ],
+      "dependencies": [],
+      "references": [
+        "dlmf"
+      ]
+    },
+    {
+      "key": "majorization",
+      "statement": "The least-prime graph maximizes each degree power sum and there is a continuum of limiting laws.",
+      "quote": "\\lead{Theorem 5.} For $N\\ge2$ and real $s>1$, the least-prime graph maximizes $\\sum_x d_x^s$ in the one-active-prime-parent class. For any $0\\le\\theta\\le1$ one sequence of assignments realizes, simultaneously for all $s>1$,\n\\begin{equation}\n G_\\theta(s)=\\lim_{N\\to\\infty}\\sum_{x\\le N}(d_x/N)^s\n =1+\\theta^s\\big(F_\\infty(s)-1\\big).\n \\label{eq:continuum}\n\\end{equation}",
+      "assumptions": [
+        "One active prime parent per composite at each cutoff, real exponent greater than 1."
+      ],
+      "dependencies": [
+        "load-comparison",
+        "density-fallback",
+        "power-sums"
+      ],
+      "references": [
+        "major"
+      ]
+    },
+    {
+      "key": "hall-rows",
+      "statement": "The slot-sublist condition is equivalent to the full multiplicity condition for selections of rows.",
+      "quote": "\\lead{Slot reduction.} \\texttt{Sieve.Prune.hall\\_rows} takes any finite block and slot lists. Capacity covers the length of every slot sublist exactly when it covers the full multiplicities of every selection of rows. The block in Section 12 has distinct targets.",
+      "assumptions": [
+        "Arbitrary finite lists of natural block entries and slots. Capacity counts the entries covered by the selected rows.",
+        "In the graph application, targets are distinct. The finite Hall theorem and density limit are supplied in the manuscript."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.hall_rows"
+    },
+    {
+      "key": "block-slack",
+      "statement": "Requested demand D does not exceed observed capacity O.",
+      "quote": "\\lead{Slack.} \\texttt{Sieve.Prune.block\\_slack} works over natural numbers. With $P>0$, demand $D$, observed count $O$ and scaled expectation $E$, its hypotheses $(k+1)DP\\le kE$, $E\\le OP+P^2$ and $(k+1)P^2\\le E$ imply $D\\le O$.",
+      "assumptions": [
+        "Natural D,O,E,P,k with P>0, (k+1)DP≤kE, E≤OP+P² and (k+1)P²≤E."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.block_slack"
+    },
+    {
+      "key": "block-matching",
+      "statement": "The quotas in a sufficiently long square block can be met by distinct eligible composite children.",
+      "quote": "Make one slot for each requested child. All slots of the same prime have the same neighbors. Any subset of slots is therefore bounded in size by the full requests of the rows it meets, with the same union of neighbors. Hall's theorem \\cite{hall} matches the slots to distinct targets. Send every remaining composite to $g(n)$.",
+      "assumptions": [
+        "The finite capacity inequalities hold, p_k≤L and block length h≥(k+1)P_k p_k. Period counts give the slack hypotheses."
+      ],
+      "dependencies": [
+        "hall-rows",
+        "block-slack"
+      ],
+      "references": [
+        "hall"
+      ]
+    },
+    {
+      "key": "capacity",
+      "statement": "The finite-set inequalities characterize attainable degree fractions, with a single deterministic parent rule satisfying the square constraint at each composite.",
+      "quote": "\\lead{Theorem 6.} For nonnegative numbers $(a_p)$ indexed by primes, the limits $d_p/N\\to a_p$ are attainable in the one-active-prime-parent class if and only if\n\\begin{equation}\n \\sum_{p\\in T}a_p\\le c(T)\\quad\\text{for every finite set of primes }T.\n \\label{eq:capacity}\n\\end{equation}\nOne can fix a parent $f(n)$ for every composite once and for all, with $f(n)^2\\le n$, and use the restrictions of this single graph for every $N$. The possible limiting functions are exactly $1+\\sum_p a_p^s$ for these vectors, on $s>1$.",
+      "assumptions": [
+        "Nonnegative prime-indexed vector. The target is one deterministic divisor choice at every composite with f(n)²≤n. Escape of mass to growing labels is allowed."
+      ],
+      "dependencies": [
+        "block-matching",
+        "density-fallback"
+      ],
+      "background": [
+        "artstein",
+        "alaei"
+      ]
+    },
+    {
+      "key": "low-event",
+      "statement": "The low case gives A(F+Σuᵢ^k)≤A′(A+B) by a finite event comparison.",
+      "quote": "\\lead{Lower case.} \\texttt{Sieve.Prune.low\\_certificate} additionally requires $u_1\\le m\\le v_1$ and $A\\le A'$.",
+      "assumptions": [
+        "Natural-valued u,v nonincreasing on 1,…,L and every prefix sum of u bounded by that of v.",
+        "v₁+v₂≤2m. Replace the first two entries of v by m and v₁+v₂−m (natural subtraction) to get v(m). F+Σv(m)ᵢ^k=A+B.",
+        "u₁≤m≤v₁ and A≤A′."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.low_certificate"
+    },
+    {
+      "key": "high-event",
+      "statement": "The high case gives A(F+Σuᵢ^k)≤A′(A+B) by a finite event comparison.",
+      "quote": "\\lead{Upper case.} \\texttt{Sieve.Prune.high\\_certificate} additionally requires $L\\ge2$, $m\\le u_1$ and $A+u_1^k\\le A'+m^k$.",
+      "assumptions": [
+        "Natural-valued u,v nonincreasing on 1,…,L and every prefix sum of u bounded by that of v.",
+        "v₁+v₂≤2m. Replace the first two entries of v by m and v₁+v₂−m (natural subtraction) to get v(m). F+Σv(m)ᵢ^k=A+B.",
+        "L≥2, m≤u₁ and A+u₁^k≤A′+m^k."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.high_certificate"
+    },
+    {
+      "key": "numerical-tv",
+      "statement": "For m=435914 and m=435915 the two total-variation intervals are disjoint, with the smaller value at 435915.",
+      "quote": "For each $x\\le N$ sum $\\max(0,d_x^2/Z(m)-q/x^2)$ using the upper bound on $q$ for the lower sum and the lower bound for the upper sum. Labels above $N$ have no positive excess. Rounding each summand outwards at scale $10^{28}$ gives the following wider decimal enclosures.\n\\[\n\\begin{array}{ll}\n m=435914 & [0.19188550420515744,\\ 0.19188550420515745],\\\\\n m=435915 & [0.19188544181502597,\\ 0.19188544181502598].\n\\end{array}\n\\]",
+      "assumptions": [
+        "N=10⁶, two walkers, fixed contribution outside the two rows. Evaluate positive excess on every label through N with interval bounds for q=6/π²."
+      ],
+      "dependencies": [],
+      "references": [
+        "dlmf"
+      ]
+    },
+    {
+      "key": "finite-optimum",
+      "statement": "At one million vertices a transfer of 64,085 multiples of six from 2 to 3 attains the stated minimum total variation distance.",
+      "quote": "\\lead{Theorem 7.} For $N=10^6$, among uniform-neighbor walks with one active prime parent per composite, a minimizer is obtained by transferring any 64,085 multiples of 6 from parent 2 to parent 3 in the least-prime sieve. The minimum distance rounds to $0.191885441815$. Each such graph uses 338 products. Here $p^2\\le N$ is the cutoff condition.",
+      "assumptions": [
+        "Two stationary walkers, one active prime parent per composite, target proportional to inverse squared labels on all positive integers."
+      ],
+      "dependencies": [
+        "agreement",
+        "cost",
+        "load-comparison",
+        "low-event",
+        "high-event",
+        "numerical-tv"
+      ],
+      "references": [
+        "major",
+        "dlmf"
+      ]
+    },
+    {
+      "key": "limit-optimum",
+      "statement": "The optimal total variation distances converge to the value given by the unique root in Theorem 8.",
+      "quote": "\\lead{Theorem 8.} As $N\\to\\infty$ the minimum in the class of Theorem 7 tends to $1/M(x_*)-q$, where\n\\[\n M(x)=Z-\\tfrac14-\\tfrac1{36}+x^2+(2/3-x)^2,\\qquad\n \\frac{x_*^2}{M(x_*)}=\\frac q4,\\qquad 1/3\\le x_*\\le1/2.\n\\]\nThe root is unique. The optimal limiting degree fraction at 2 is approximately $0.435913915$, and the minimum distance rounds to $0.19188883$.",
+      "assumptions": [
+        "Class and target of Theorem 7 with the cutoff growing."
+      ],
+      "dependencies": [
+        "agreement",
+        "load-comparison",
+        "power-sums"
+      ],
+      "references": [
+        "major",
+        "dlmf"
+      ]
+    },
+    {
+      "key": "quota-floor",
+      "statement": "The quota schedule produces exactly 64,085 transfers through one million.",
+      "quote": "\\lead{Transfer count.} \\texttt{Sieve.Schedule.million\\_floor} assumes a natural quota $Q$ starting at $Q_0=Q_1=0$ with increments zero or one. If $6408582849<100000(Q_{166666}+1)$ and $100000Q_{166666}\\le6408582881$, the transfer count at $10^6$ is $64085$.",
+      "assumptions": [
+        "Sieve.Schedule.Quota Q with Q(0)=Q(1)=0 and successive increments in {0,1}.",
+        "6408582849<100000·(Q(166666)+1) and 100000·Q(166666)≤6408582881."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Schedule.million_floor"
+    },
+    {
+      "key": "root-enclosure",
+      "statement": "The crossing brackets the quota strictly between two consecutive integers at the finite cutoff.",
+      "quote": "The interval calculation above gives $0.43591391485<x_*<0.43591391517$. Using the unrounded bounds yields\n\\[\n 64085.82849\\le166666\\beta\\le64085.82881 .\n\\]",
+      "assumptions": [
+        "Use the root in Theorem 8, the prime-tail bound and the two bisections of Section 15."
+      ],
+      "dependencies": [
+        "limit-optimum"
+      ]
+    },
+    {
+      "key": "common-optimizer",
+      "statement": "A single parent rule attains the optimum at one million vertices and asymptotically.",
+      "quote": "\\lead{Corollary to Theorem 8.} One rule with $f(n)^2\\le n$ is optimal at $N=10^6$ and in the limit. Optimality in between remains open.",
+      "assumptions": [
+        "The same deterministic parent rule is used for every cutoff. The quota slope is determined by the crossing of Theorem 8."
+      ],
+      "dependencies": [
+        "finite-optimum",
+        "root-enclosure",
+        "quota-floor"
+      ]
+    }
+  ]
+}

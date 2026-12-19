@@ -1,0 +1,28 @@
+{
+  "edition": "certXiv:2612.00128 v4",
+  "historical_python": {
+    "edition": "certXiv:2612.00128 v3",
+    "job": "job-cdaaae1bc91a",
+    "tier": "TCB-2",
+    "runner": "Docker Sandboxed Python",
+    "commit": "99f171f802abaf054b9f870d349d0d259cf5821d",
+    "source": "https://github.com/kummahiih/prime-sieve-functions/tree/99f171f802abaf054b9f870d349d0d259cf5821d",
+    "matching_sha256": {
+      "certxiv.json": "faf1081e13b511da6ba410e4381779093d422eeab0e4c579a6c2c30711ea8a59",
+      "verify_sieve_family.py": "da792821c13ef2b04e15e5c47346efdeb80b8e8282875f739243b50340a51985",
+      "expected-output.txt": "b59793efca905039b1966eef1749ab77470a5b76ef9c95de53d41363e88562e8"
+    },
+    "scope": "The historical job covers the Python verifier in v3. It does not attest to this revision, unit tests, Lean proofs or analytic arguments."
+  },
+  "local_v4": {
+    "python": "3.12.16",
+    "unit_tests": 24,
+    "lean": "4.34.0",
+    "modules": 23,
+    "directly_linked_theorems": 14,
+    "selected_lean_theorems": 52,
+    "context_definitions": 7,
+    "journal_replay": null,
+    "analysis": "Written proofs including real limits, order statistics, minimax risk and optimization. No end-to-end formalization is claimed."
+  }
+}

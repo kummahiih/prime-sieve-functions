@@ -1,0 +1,101 @@
+{
+  "entries": [
+    {
+      "key": "lichtman",
+      "work": "J. D. Lichtman and C. Pomerance, The Erdős conjecture for primitive sets. Proceedings of the American Mathematical Society, Series B 6 (2019), 1–14",
+      "doi": "10.1090/bproc/40",
+      "locator": "Printed p. 3 defines g(a) and identifies its density interpretation. On p. 4, §2, Remark 2.3 gives the unnumbered finite sum over primes.",
+      "support": "For a prime p, the density of integers having least prime factor p is g(p) = (1/p) ∏_{q<p}(1−1/q), with q prime. The sum through a prime cutoff r is 1−∏_{p≤r}(1−1/p). The finite sum is the display in the remark. Equation (2.3) concerns the tail beyond 2.",
+      "scope": "Sections 5, 7 and 17 use this density and telescoping identity. The graph normalization, agreement probabilities and statistical experiment are derived in the manuscript.",
+      "links": [
+        {
+          "label": "Definition and density, p. 3",
+          "url": "https://math.dartmouth.edu/~carlp/bproc40.pdf#page=3"
+        },
+        {
+          "label": "Remark 2.3, p. 4",
+          "url": "https://math.dartmouth.edu/~carlp/bproc40.pdf#page=4"
+        }
+      ]
+    },
+    {
+      "key": "alaei",
+      "work": "S. Alaei, H. Fu, N. Haghpanah, J. Hartline and A. Malekian, Efficient computation of optimal auctions via reduced forms. Mathematics of Operations Research 44(3) (2019), 1058–1086",
+      "doi": "10.1287/moor.2018.0958",
+      "locator": "Use the final journal numbering. Definition 2 on p. 1067 supplies the normalization. Proposition 6 on p. 1070 gives the vertex increments. Section 5.3.2 starts on p. 1070 with Definition 5. Theorem 3, equation (2), Definition 6 and Theorem 4 are on p. 1071.",
+      "support": "Multiplying an interim allocation by type probability gives its ex ante coordinate. Feasibility is described by subset sums bounded by the expected rank. For supply one, activate each prime independently with probability 1/p, assigning zero to inactive types. The expected rank on S is the probability of at least one active type, 1−∏_{p∈S}(1−1/p). At a priority vertex the increments are the probabilities of being first active in the specified order.",
+      "scope": "Sections 10 and 17 specialize the finite feasibility and implementation results. The deterministic choice on all integers, the bound p²≤n and the simultaneous density construction in Section 12 require the separate block argument.",
+      "links": [
+        {
+          "label": "Definition 2, printed p. 1067",
+          "url": "https://nimahaghpanah.com/pdfs/reducedforms.pdf#page=11"
+        },
+        {
+          "label": "Proposition 6 and Definition 5, p. 1070",
+          "url": "https://nimahaghpanah.com/pdfs/reducedforms.pdf#page=14"
+        },
+        {
+          "label": "Theorems 3 and 4, p. 1071",
+          "url": "https://nimahaghpanah.com/pdfs/reducedforms.pdf#page=15"
+        }
+      ]
+    },
+    {
+      "key": "coding",
+      "work": "R. J. McEliece, The Theory of Information and Coding, 2nd edition. Cambridge University Press (2002)",
+      "doi": "10.1017/CBO9780511606267",
+      "locator": "Chapter 9, §9.7, printed p. 267, Theorem 9.11. The linked chapter scan has its own page numbering.",
+      "support": "For minimum Hamming distance D, d marked erasures and e arbitrary errors can be corrected if d+2e≤D−1. This is the sufficient direction used in counting conflicting positions.",
+      "scope": "Section 4.2 proves the distance of the sieve prefixes, constructs ambiguous reports at the shorter length and computes the sharp relative tolerance. Those conclusions require the stage comparison. The citation supplies the standard sufficient criterion only.",
+      "links": [
+        {
+          "label": "Theorem 9.11, printed p. 267",
+          "url": "https://people.cs.dm.unipi.it/gianni/TC%26C/RS3.pdf#page=38"
+        }
+      ]
+    },
+    {
+      "key": "dlmf",
+      "work": "National Institute of Standards and Technology, Digital Library of Mathematical Functions",
+      "doi": "10.18434/M3167",
+      "locator": "The DOI identifies the NIST resource. The edition consulted is release 1.2.9 of 15 December 2026. Each equation link identifies the precise statement on the NIST site.",
+      "support": "Equation 25.2.1 defines the Dirichlet series, 25.2.4 gives the Laurent expansion and residue one, 25.6.1 includes ζ(2)=π²/6, 27.2.3 gives π(x)∼x/log x, and 27.4.3 gives the Euler product for ζ.",
+      "scope": "Sections 3, 5, 6, 9 and 13, Appendices D and E. Use the institutional resource DOI and host when matching this entry. A meeting abstract with a similar title is a different work. This file records the intended association for v4. The journal controls registry matching.",
+      "links": [
+        {
+          "label": "US government catalogue",
+          "url": "https://catalog.data.gov/dataset/digital-library-of-mathematical-functions"
+        },
+        {
+          "label": "Release and citation",
+          "url": "https://dlmf.nist.gov/help/cite"
+        },
+        {
+          "label": "25.2.1",
+          "url": "https://dlmf.nist.gov/25.2.E1"
+        },
+        {
+          "label": "25.2.4",
+          "url": "https://dlmf.nist.gov/25.2.E4"
+        },
+        {
+          "label": "25.6.1",
+          "url": "https://dlmf.nist.gov/25.6.E1"
+        },
+        {
+          "label": "27.2.3",
+          "url": "https://dlmf.nist.gov/27.2.E3"
+        },
+        {
+          "label": "27.4.3",
+          "url": "https://dlmf.nist.gov/27.4.E3"
+        }
+      ],
+      "resource_type": "mathematical reference resource",
+      "canonical_url": "https://dlmf.nist.gov/",
+      "release": "1.2.9",
+      "release_date": "2026-12-15",
+      "publisher": "National Institute of Standards and Technology"
+    }
+  ]
+}

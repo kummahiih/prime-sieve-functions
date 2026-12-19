@@ -1,0 +1,667 @@
+{
+  "manuscript_sha256": "4d152e9414ba27ea264f8b50c91032e2775b138bb219aa21220132f532a59286",
+  "claim_mappings_sha256": "389a20a0ac8ae0c0c2e874c6749dc3dc881b9708fc61aa915d6081336215f133",
+  "scope_note": "The journal's historical Python replay and local Lean proofs have separate scopes. A finite dependency gives only the indicated conditional implication. Each passage remains subject to its own hypotheses and proof.",
+  "claims": [
+    {
+      "key": "hub-law",
+      "pdf_page": 28,
+      "tex_line": 1048,
+      "dependencies": [],
+      "assumptions": [
+        "N ≥ 2. A is a symmetric natural-valued matrix, its first row sums to N−1, and the number of walkers is k+1 with k natural."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.Walk.hub_law",
+      "source": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "source_line": 103,
+      "signature": "Sieve.Prune.Walk.hub_law {N : Nat} (h : 2 ≤ N) (k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i)\n  (hub : DivisibilityWalk.Finite.S N (A 1) = N - 1) :\n  0 < Sieve.Prune.Walk.agree N (k + 1) A ∧\n    Sieve.Prune.Walk.inverseHub N (k + 1) A =\n      ↑(Sieve.Prune.moment N (k + 1) fun x => DivisibilityWalk.Finite.S N (A x)) / ↑((N - 1) ^ (k + 1))"
+    },
+    {
+      "key": "prefix-decoder",
+      "pdf_page": 28,
+      "tex_line": 1050,
+      "dependencies": [],
+      "assumptions": [
+        "Sieve.Prune.Decode.Prefix p q R ws ps on natural data. Each processed prime t satisfies R=a·t and the remaining prefix starts at R−a.",
+        "At the boundary R=a·p=b·q>0 for primes p<q. Entries after this pair are unrestricted. No Bertrand bound is assumed by this declaration."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.Decode.correct",
+      "source": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "source_line": 70,
+      "signature": "Sieve.Prune.Decode.correct {p q R : Nat} {ws ps : List Nat} (h : Sieve.Prune.Decode.Prefix p q R ws ps) :\n  Sieve.Prune.Decode.decode R ws = some (ps, p, q)"
+    },
+    {
+      "key": "sharp-exact",
+      "pdf_page": 28,
+      "tex_line": 1052,
+      "dependencies": [],
+      "assumptions": [
+        "Natural stages r<t and k≠0. For every r≤u<t, SieveRank.Transition (w u) (w (u+1)) u L holds for the integer weights.",
+        "The first u slots agree. For W>0 and nondecreasing n with n(0)=p>1 the old tail is W/n(j). The new tail starts W/p and continues W(p−1)/(p n(skip(j))) for strictly increasing skip with skip(0)>0.",
+        "SieveRank.Fits permits at most e substitutions and d marked erasures on the first L powers. Relative error and the infinite stage are outside this lemma."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "SieveRank.sharp",
+      "source": "lean/LatticeFiltration/Sieve/Correction.lean",
+      "source_line": 95,
+      "signature": "SieveRank.sharp (w : Nat → Nat → Nat) {r t L k : Nat} (rt : r < t) (hk : k ≠ 0)\n  (step : ∀ (u : Nat), r ≤ u → u < t → SieveRank.Transition (w u) (w (u + 1)) u L) (e s : Nat) :\n  (¬∃ z, SieveRank.Fits (fun i => w r i ^ k) z L e s ∧ SieveRank.Fits (fun i => w t i ^ k) z L e s) ↔\n    r + 2 + 2 * e + s ≤ L"
+    },
+    {
+      "key": "finite-transfer",
+      "pdf_page": 28,
+      "tex_line": 1054,
+      "dependencies": [],
+      "assumptions": [
+        "Natural pairs (transferred mass, count change). Total transferred mass is positive and equal across the lists.",
+        "A<B, z times each head gain is at most A times its mass, and z times each tail loss is at least B times its mass."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.Occupancy.strict_transfer",
+      "source": "lean/LatticeFiltration/Sieve/Occupancy.lean",
+      "source_line": 96,
+      "signature": "Sieve.Prune.Occupancy.strict_transfer (head tail : List (Nat × Nat)) {A B z : Nat} (sep : A < B)\n  (positive : 0 < (List.map Prod.fst head).sum) (balance : (List.map Prod.fst head).sum = (List.map Prod.fst tail).sum)\n  (gain : ∀ (i : Nat × Nat), i ∈ head → z * i.snd ≤ A * i.fst)\n  (loss : ∀ (i : Nat × Nat), i ∈ tail → B * i.fst ≤ z * i.snd) :\n  (List.map Prod.snd head).sum < (List.map Prod.snd tail).sum"
+    },
+    {
+      "key": "fourth-inputs",
+      "pdf_page": 29,
+      "tex_line": 1057,
+      "dependencies": [],
+      "assumptions": [
+        "Fixed integer calculations with N=1000, label 4 initially and label 5 for moduli 2 and 6. This declaration does not order the graph."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.FiniteInputs.rank_inputs",
+      "source": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "source_line": 38,
+      "signature": "Sieve.FiniteInputs.rank_inputs :\n  1000 / 4 + Sieve.FiniteInputs.pairCount 4 - 2 = 251 ∧\n    Sieve.FiniteInputs.coprimeCount 2 (1000 / 5) = 100 ∧\n      Sieve.FiniteInputs.coprimeCount 6 (1000 / 5) = 67 ∧ min (251 - 100) (100 - 67) = 33",
+      "verifier_output_lines_inclusive": [
+        1,
+        1
+      ]
+    },
+    {
+      "key": "squared-norm",
+      "pdf_page": 29,
+      "tex_line": 1059,
+      "dependencies": [],
+      "assumptions": [
+        "Closed computation of the formula using Sieve.FiniteInputs.pairCount, which groups divisors through 31. The identification with graph degrees is in Appendix F."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.FiniteInputs.squared_norm",
+      "source": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "source_line": 46,
+      "signature": "Sieve.FiniteInputs.squared_norm :\n  Sieve.FiniteInputs.sum1 (fun x => (1000 / x + Sieve.FiniteInputs.pairCount x - 2) ^ 2) 1000 = 1720474",
+      "verifier_output_lines_inclusive": [
+        11,
+        11
+      ]
+    },
+    {
+      "key": "taylor",
+      "pdf_page": 29,
+      "tex_line": 1061,
+      "dependencies": [],
+      "assumptions": [
+        "Fixed Z=1720474, U=262000·33², V=16Z. The conclusion is 80 Z·17! V^17 < 67² scaledTaylor(17,U,V)."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.FiniteInputs.taylor_certificate",
+      "source": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "source_line": 64,
+      "signature": "Sieve.FiniteInputs.taylor_certificate :\n  have Z := 1720474;\n  have U := 262000 * 33 ^ 2;\n  have V := 16 * Z;\n  80 * Z * (Sieve.FiniteInputs.fact 17 * V ^ 17) < 67 ^ 2 * Sieve.FiniteInputs.scaledTaylor 17 U V",
+      "verifier_output_lines_inclusive": [
+        2,
+        2
+      ]
+    },
+    {
+      "key": "frame-cost",
+      "pdf_page": 29,
+      "tex_line": 1063,
+      "dependencies": [],
+      "assumptions": [
+        "A prime ℓ with ℓ≤N<ℓ². Competitors satisfy SieveTerm, BothWays and the hub condition. The general upper construction is written in Appendix B."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.optimize_frame",
+      "source": "lean/LatticeFiltration/Sieve/Equation.lean",
+      "source_line": 244,
+      "signature": "Sieve.Prune.optimize_frame {N r : Nat} (hr : Sieve.Prime r) (br : r ≤ N) (large : N < r * r) :\n  have T := Sieve.Prune.framed N (Sieve.Prune.fromRanks N) (Sieve.Prune.centers N);\n  Sieve.Prune.SieveTerm N T ∧\n    Sieve.Prune.BothWays T ∧\n      (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc T 1 i) ∧\n        T.products = 2 * (Sieve.Prune.centers N).length + 2 ∧\n          ∀ (X : DivisibilityMinimum.Expr),\n            Sieve.Prune.SieveTerm N X →\n              Sieve.Prune.BothWays X →\n                (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc X 1 i) → T.products ≤ X.products"
+    },
+    {
+      "key": "load-comparison",
+      "pdf_page": 29,
+      "tex_line": 1069,
+      "dependencies": [],
+      "assumptions": [
+        "For every composite n∈[2,N], 1<f(n)<n and f(n) divides n.",
+        "Ordered prime pairs increase strictly in both columns with left≤right in each pair. The left column includes every prime up to its largest element."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.majorization",
+      "source": "lean/LatticeFiltration/Sieve/Loads.lean",
+      "source_line": 164,
+      "signature": "Sieve.Prune.majorization {N : Nat} {f : Nat → Nat} {rows : List (Nat × Nat)}\n  (ok : ∀ (n : Nat), 1 < n → n ≤ N → ¬Sieve.Prime n → 1 < f n ∧ f n < n ∧ f n ∣ n) (ord : Sieve.Prune.Ordered rows)\n  (initial :\n    ∀ (p : Nat), p ∈ List.map Prod.fst rows → ∀ (q : Nat), Sieve.Prime q → q ≤ p → q ∈ List.map Prod.fst rows) :\n  Sieve.Prune.assignedCount N f (List.map Prod.snd rows) ≤\n    Sieve.Prune.assignedCount N Sieve.Prune.root (List.map Prod.fst rows)"
+    },
+    {
+      "key": "density-fallback",
+      "pdf_page": 19,
+      "tex_line": 748,
+      "dependencies": [],
+      "assumptions": [
+        "Composite inputs. For each fixed prime p, the reciprocal sum of the p-smooth numbers is finite."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "hall-rows",
+      "pdf_page": 29,
+      "tex_line": 1065,
+      "dependencies": [],
+      "assumptions": [
+        "Arbitrary finite lists of natural block entries and slots. Capacity counts the entries covered by the selected rows.",
+        "In the graph application, targets are distinct. The finite Hall theorem and density limit are supplied in the manuscript."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.hall_rows",
+      "source": "lean/LatticeFiltration/Sieve/Capacity.lean",
+      "source_line": 27,
+      "signature": "Sieve.Prune.hall_rows (block slots : List Nat) :\n  (∀ (X : List Nat), X.Sublist slots → X.length ≤ Sieve.Prune.capacity block X) ↔\n    ∀ (T : List Nat), T ⊆ slots → (List.filter (fun p => decide (p ∈ T)) slots).length ≤ Sieve.Prune.capacity block T"
+    },
+    {
+      "key": "block-slack",
+      "pdf_page": 29,
+      "tex_line": 1067,
+      "dependencies": [],
+      "assumptions": [
+        "Natural D,O,E,P,k with P>0, (k+1)DP≤kE, E≤OP+P² and (k+1)P²≤E."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.block_slack",
+      "source": "lean/LatticeFiltration/Sieve/Capacity.lean",
+      "source_line": 46,
+      "signature": "Sieve.Prune.block_slack {requested observed expected P k : Nat} (pos : 0 < P)\n  (quota : (k + 1) * (requested * P) ≤ k * expected) (err : expected ≤ observed * P + P * P)\n  (length : (k + 1) * (P * P) ≤ expected) : requested ≤ observed"
+    },
+    {
+      "key": "low-event",
+      "pdf_page": 29,
+      "tex_line": 1074,
+      "dependencies": [],
+      "assumptions": [
+        "Natural-valued u,v nonincreasing on 1,…,L and every prefix sum of u bounded by that of v.",
+        "v₁+v₂≤2m. Replace the first two entries of v by m and v₁+v₂−m (natural subtraction) to get v(m). F+Σv(m)ᵢ^k=A+B.",
+        "u₁≤m≤v₁ and A≤A′."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.low_certificate",
+      "source": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "source_line": 222,
+      "signature": "Sieve.Prune.low_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)\n  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (cap : u 1 ≤ m) (b : m ≤ v 1) (a : v 1 + v 2 ≤ 2 * m)\n  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A ≤ A') :\n  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)"
+    },
+    {
+      "key": "high-event",
+      "pdf_page": 29,
+      "tex_line": 1076,
+      "dependencies": [],
+      "assumptions": [
+        "Natural-valued u,v nonincreasing on 1,…,L and every prefix sum of u bounded by that of v.",
+        "v₁+v₂≤2m. Replace the first two entries of v by m and v₁+v₂−m (natural subtraction) to get v(m). F+Σv(m)ᵢ^k=A+B.",
+        "L≥2, m≤u₁ and A+u₁^k≤A′+m^k."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Prune.high_certificate",
+      "source": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "source_line": 233,
+      "signature": "Sieve.Prune.high_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)\n  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (l : 2 ≤ L) (big : m ≤ u 1) (a : v 1 + v 2 ≤ 2 * m)\n  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A + u 1 ^ k ≤ A' + m ^ k) :\n  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)"
+    },
+    {
+      "key": "numerical-tv",
+      "pdf_page": 23,
+      "tex_line": 886,
+      "dependencies": [],
+      "assumptions": [
+        "N=10⁶, two walkers, fixed contribution outside the two rows. Evaluate positive excess on every label through N with interval bounds for q=6/π²."
+      ],
+      "scope": "numerical enclosure with written justification",
+      "verifier_output_lines_inclusive": [
+        23,
+        35
+      ]
+    },
+    {
+      "key": "quota-floor",
+      "pdf_page": 29,
+      "tex_line": 1080,
+      "dependencies": [],
+      "assumptions": [
+        "Sieve.Schedule.Quota Q with Q(0)=Q(1)=0 and successive increments in {0,1}.",
+        "6408582849<100000·(Q(166666)+1) and 100000·Q(166666)≤6408582881."
+      ],
+      "scope": "separate finite Lean theorem",
+      "declaration": "Sieve.Schedule.million_floor",
+      "source": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "source_line": 61,
+      "signature": "Sieve.Schedule.million_floor {F : Nat → Nat} (h : Sieve.Schedule.Quota F) (lo : 6408582849 < 100000 * (F 166666 + 1))\n  (hi : 100000 * F 166666 ≤ 6408582881) : Sieve.Schedule.through F 1000000 = 64085"
+    },
+    {
+      "key": "agreement",
+      "pdf_page": 2,
+      "tex_line": 75,
+      "dependencies": [
+        "hub-law"
+      ],
+      "assumptions": [
+        "Independent stationary uniform-neighbor walks at one fixed time, k at least 2, universal hub."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "fourth-order",
+      "pdf_page": 12,
+      "tex_line": 455,
+      "dependencies": [
+        "fourth-inputs"
+      ],
+      "assumptions": [
+        "Ordered graph with N=1000. The comparison covers surviving labels below and above 100 and claimed composites."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.unpruned_degree",
+        "Sieve.FiniteInputs.pairCount_eq"
+      ]
+    },
+    {
+      "key": "cost",
+      "pdf_page": 18,
+      "tex_line": 721,
+      "dependencies": [
+        "frame-cost"
+      ],
+      "assumptions": [
+        "N≥2 and the positive expression-tree cost model of Appendix B."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.lower_frame",
+        "Sieve.Prune.framed_realized",
+        "Sieve.Prune.costs"
+      ]
+    },
+    {
+      "key": "block-matching",
+      "pdf_page": 20,
+      "tex_line": 781,
+      "dependencies": [
+        "hall-rows",
+        "block-slack"
+      ],
+      "assumptions": [
+        "The finite capacity inequalities hold, p_k≤L and block length h≥(k+1)P_k p_k. Period counts give the slack hypotheses."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "limiting-law",
+      "pdf_page": 2,
+      "tex_line": 103,
+      "dependencies": [
+        "agreement"
+      ],
+      "assumptions": [
+        "Retained divisibility edges with hub 1. Each outgoing degree divided by N converges at each fixed label."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "ambiguity",
+      "pdf_page": 7,
+      "tex_line": 268,
+      "dependencies": [
+        "agreement"
+      ],
+      "assumptions": [
+        "Outside the ordered family, each chosen prime divisor has square at most the child label."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "empirical-rank",
+      "pdf_page": 11,
+      "tex_line": 397,
+      "dependencies": [
+        "agreement"
+      ],
+      "assumptions": [
+        "N≥J+2, J≥1, k≥2, m≥1 independent finite agreements. Frequencies are sorted after sampling with zeros for unseen locations."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "finite-optimum",
+      "pdf_page": 21,
+      "tex_line": 790,
+      "dependencies": [
+        "agreement",
+        "cost",
+        "load-comparison",
+        "low-event",
+        "high-event",
+        "numerical-tv"
+      ],
+      "assumptions": [
+        "Two stationary walkers, one active prime parent per composite, target proportional to inverse squared labels on all positive integers."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.cap_moment"
+      ]
+    },
+    {
+      "key": "capacity",
+      "pdf_page": 20,
+      "tex_line": 765,
+      "dependencies": [
+        "block-matching",
+        "density-fallback"
+      ],
+      "assumptions": [
+        "Nonnegative prime-indexed vector. The target is one deterministic divisor choice at every composite with f(n)²≤n. Escape of mass to growing labels is allowed."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.assigned_le_covered"
+      ]
+    },
+    {
+      "key": "weights",
+      "pdf_page": 3,
+      "tex_line": 121,
+      "dependencies": [
+        "limiting-law"
+      ],
+      "assumptions": [
+        "Primes act in order. Densities come from the residue count over one period."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.cofactor",
+        "Sieve.Prune.outgoing"
+      ]
+    },
+    {
+      "key": "finite-sampling",
+      "pdf_page": 6,
+      "tex_line": 244,
+      "dependencies": [
+        "empirical-rank",
+        "fourth-order",
+        "squared-norm",
+        "taylor"
+      ],
+      "assumptions": [
+        "Ordered pruning on 1,000 labels, independently sampled agreements under stationarity, first two primes of interest."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "boundary",
+      "pdf_page": 3,
+      "tex_line": 138,
+      "dependencies": [
+        "weights"
+      ],
+      "assumptions": [
+        "Finite stage with consecutive primes p<q. Bertrand gives q<2p, and every surviving composite is at least p²."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.Decode.first_two",
+        "Sieve.Prune.Decode.first_failure"
+      ]
+    },
+    {
+      "key": "prefix-obstruction",
+      "pdf_page": 4,
+      "tex_line": 168,
+      "dependencies": [
+        "weights"
+      ],
+      "assumptions": [
+        "Finite r, exact ratios to the hub in rank order."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "mean-drop",
+      "pdf_page": 8,
+      "tex_line": 309,
+      "dependencies": [
+        "weights"
+      ],
+      "assumptions": [
+        "Fixed L≥2 and k≥2, independent draws. The paper derives the tangent inequality for the countable law. The finite comparison is a separate analogue."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.Occupancy.strict_transfer",
+        "Sieve.Prune.Occupancy.normalized"
+      ]
+    },
+    {
+      "key": "labelled-bound",
+      "pdf_page": 10,
+      "tex_line": 382,
+      "dependencies": [
+        "weights"
+      ],
+      "assumptions": [
+        "The two fully labelled conditional laws are observed through independent draws. Fixed k≥2 and 0<δ≤1/8."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "power-sums",
+      "pdf_page": 14,
+      "tex_line": 537,
+      "dependencies": [
+        "weights"
+      ],
+      "assumptions": [
+        "Ordered pruning, real exponent greater than 1."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.moment_chain",
+        "Sieve.Prune.Walk.stage_law"
+      ]
+    },
+    {
+      "key": "rank-drop",
+      "pdf_page": 5,
+      "tex_line": 202,
+      "dependencies": [
+        "weights",
+        "boundary"
+      ],
+      "assumptions": [
+        "Ordered family and known k≥2. The new survivor sequence omits the first term of the old one."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "SieveRank.compareStages",
+        "SieveRank.ratio_eq_iff"
+      ]
+    },
+    {
+      "key": "reconstruction",
+      "pdf_page": 1,
+      "tex_line": 62,
+      "dependencies": [
+        "boundary",
+        "prefix-decoder",
+        "prefix-obstruction"
+      ],
+      "assumptions": [
+        "Known walker count k at least 2 and known ordered family. Only exact limiting non-hub ratios to the hub are observed in ranked prefix order."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.Decode.identifiable_scaled",
+        "Sieve.Prune.Decode.realizable"
+      ]
+    },
+    {
+      "key": "gap",
+      "pdf_page": 9,
+      "tex_line": 326,
+      "dependencies": [
+        "mean-drop"
+      ],
+      "assumptions": [
+        "L=ceil((P/W(P))^k), A=L^(1/k)W(p)≥P, k fixed and P sufficiently large."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "scaling",
+      "pdf_page": 17,
+      "tex_line": 673,
+      "dependencies": [
+        "power-sums"
+      ],
+      "assumptions": [
+        "Positive lambda held fixed in the joint limit."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "majorization",
+      "pdf_page": 19,
+      "tex_line": 734,
+      "dependencies": [
+        "load-comparison",
+        "density-fallback",
+        "power-sums"
+      ],
+      "assumptions": [
+        "One active prime parent per composite at each cutoff, real exponent greater than 1."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.power_sum",
+        "Sieve.Prune.assigned_le_covered"
+      ]
+    },
+    {
+      "key": "limit-optimum",
+      "pdf_page": 22,
+      "tex_line": 828,
+      "dependencies": [
+        "agreement",
+        "load-comparison",
+        "power-sums"
+      ],
+      "assumptions": [
+        "Class and target of Theorem 7 with the cutoff growing."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.cap_moment"
+      ]
+    },
+    {
+      "key": "errors",
+      "pdf_page": 5,
+      "tex_line": 192,
+      "dependencies": [
+        "rank-drop",
+        "sharp-exact"
+      ],
+      "assumptions": [
+        "Known ordered family and walker count. Fixed rank slots with erasures marked. Raw limiting ratios have the stated error tolerance except at erroneous and erased positions."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Prune.Margin.relative_bands",
+        "Sieve.Prune.Margin.exact_margin"
+      ]
+    },
+    {
+      "key": "variance-gap",
+      "pdf_page": 9,
+      "tex_line": 343,
+      "dependencies": [
+        "gap"
+      ],
+      "assumptions": [
+        "For the pre-step law, Var K≤μ. The separate head, prime and composite estimates give μ≪A/log A+A²/p²."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "root-enclosure",
+      "pdf_page": 23,
+      "tex_line": 901,
+      "dependencies": [
+        "limit-optimum"
+      ],
+      "assumptions": [
+        "Use the root in Theorem 8, the prime-tail bound and the two bisections of Section 15."
+      ],
+      "scope": "numerical enclosure with written justification",
+      "verifier_output_lines_inclusive": [
+        44,
+        45
+      ]
+    },
+    {
+      "key": "count-estimator",
+      "pdf_page": 10,
+      "tex_line": 366,
+      "dependencies": [
+        "variance-gap",
+        "mean-drop"
+      ],
+      "assumptions": [
+        "One unknown stage, including infinity. Only the distinct count of each independent batch is kept. The candidate means are ordered."
+      ],
+      "scope": "written proof"
+    },
+    {
+      "key": "common-optimizer",
+      "pdf_page": 23,
+      "tex_line": 897,
+      "dependencies": [
+        "finite-optimum",
+        "root-enclosure",
+        "quota-floor"
+      ],
+      "assumptions": [
+        "The same deterministic parent rule is used for every cutoff. The quota slope is determined by the crossing of Theorem 8."
+      ],
+      "scope": "written proof",
+      "related_finite_results_only": [
+        "Sieve.Schedule.count_moves",
+        "Sieve.Schedule.valid_target"
+      ]
+    },
+    {
+      "key": "samples",
+      "pdf_page": 6,
+      "tex_line": 227,
+      "dependencies": [
+        "count-estimator",
+        "labelled-bound"
+      ],
+      "assumptions": [
+        "Known fixed k≥2. Prime P=p_J tends to infinity. The target is min(r,J) with worst-case error δ in (0,1/8] over all finite stages and infinity.",
+        "The unit of cost is one accepted independent agreement from the limiting law. Within a batch only equality is observed. Across batches retain only distinct counts."
+      ],
+      "scope": "written proof"
+    }
+  ]
+}

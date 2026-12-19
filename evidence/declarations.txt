@@ -1,0 +1,257 @@
+Sieve.Prune.Walk.at_label (N k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i) (x : Nat) :
+  Sieve.Prune.Walk.atLabel N k A x = DivisibilityWalk.Finite.S N (A x) ^ k
+Sieve.Prune.Walk.agreement (N k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i) :
+  Sieve.Prune.Walk.agree N k A = Sieve.Prune.moment N k fun x => DivisibilityWalk.Finite.S N (A x)
+Sieve.Prune.Walk.hub_law {N : Nat} (h : 2 ≤ N) (k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i)
+  (hub : DivisibilityWalk.Finite.S N (A 1) = N - 1) :
+  0 < Sieve.Prune.Walk.agree N (k + 1) A ∧
+    Sieve.Prune.Walk.inverseHub N (k + 1) A =
+      ↑(Sieve.Prune.moment N (k + 1) fun x => DivisibilityWalk.Finite.S N (A x)) / ↑((N - 1) ^ (k + 1))
+Sieve.Prune.Walk.stage_law {N : Nat} (h : 2 ≤ N) (k t : Nat) :
+  Sieve.Prune.Walk.inverseHub N (k + 1) (Sieve.Prune.edgeNum t) =
+    ↑(Sieve.Prune.moment N (k + 1) (Sieve.Prune.degreeAt t N)) / ↑((N - 1) ^ (k + 1))
+inductive Sieve.Prune.Decode.Prefix : Nat → Nat → Nat → List Nat → List Nat → Prop
+number of parameters: 2
+constructors:
+Sieve.Prune.Decode.Prefix.last : ∀ {p q R a b : Nat} {ws : List Nat},
+  0 < R →
+    Sieve.Prime p → Sieve.Prime q → p < q → R = a * p → R = b * q → Sieve.Prune.Decode.Prefix p q R (a :: b :: ws) []
+Sieve.Prune.Decode.Prefix.step : ∀ {p q R a b r : Nat} {ws ps : List Nat},
+  Sieve.Prime r →
+    R = a * r →
+      Sieve.Prune.Decode.Prefix p q (R - a) (b :: ws) ps → Sieve.Prune.Decode.Prefix p q R (a :: b :: ws) (r :: ps)
+Sieve.Prune.Decode.test {R a b p q t : Nat} (pos : 0 < R) (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q)
+  (ha : R = a * p) (hb : (if p ≤ t then R - a else R) = b * q) : b ∣ R - a ↔ p ≤ t
+Sieve.Prune.Decode.first_failure {R a b p q : Nat} (pos : 0 < R) (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q)
+  (ha : R = a * p) (hb : R = b * q) : ¬b ∣ R - a
+Sieve.Prune.Decode.correct {p q R : Nat} {ws ps : List Nat} (h : Sieve.Prune.Decode.Prefix p q R ws ps) :
+  Sieve.Prune.Decode.decode R ws = some (ps, p, q)
+Sieve.Prune.Decode.identifiable_scaled {p q p' q' R R' : Nat} {ws ws' ps ps' : List Nat}
+  (h : Sieve.Prune.Decode.Prefix p q R ws ps) (h' : Sieve.Prune.Decode.Prefix p' q' R' ws' ps')
+  (same : List.map (fun x => R' * x) ws = List.map (fun x => R * x) ws') : ps = ps' ∧ p = p' ∧ q = q'
+Sieve.Prune.Decode.realizable {p q : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q) (ps : List Nat)
+  (primes : ∀ (r : Nat), r ∈ ps → Sieve.Prime r) :
+  ∃ a b ws, Sieve.Prune.Decode.Prefix p q (ps.prod * (p * q)) (a :: b :: ws) ps
+Sieve.Prune.Decode.first_two {t p q : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (tp : t < p) (pq : p < q)
+  (first : ∀ (r : Nat), Sieve.Prime r → t < r → p ≤ r) (next : ∀ (r : Nat), Sieve.Prime r → p < r → q ≤ r)
+  (gap : q < 2 * p) {n : Nat} (hn : 1 < n) (le : n ≤ q) : Sieve.Prune.Residual t n ↔ n = p ∨ n = q
+Sieve.Prune.marker {p q t : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q) :
+  Sieve.Prune.RowAt t q (p * q) ↔ t < p
+Sieve.Prune.Margin.exact_margin {p q : Nat} (hp : 1 < p) (lo : p < q) (hi : q < 2 * p) :
+  have d := min (q - p) (2 * p - q);
+  1 ≤ d ∧
+    (∀ (m : Nat), d ≤ Sieve.Prune.Margin.gap (q * (p - 1)) (p * m)) ∧
+      (Sieve.Prune.Margin.gap (q * (p - 1)) (p * (q - 2)) = d ∨ Sieve.Prune.Margin.gap (q * (p - 1)) (p * (q - 1)) = d)
+Sieve.Prune.Margin.integral_test {p q A x y : Nat} (hp : 1 < p) (lo : p < q) (hi : q < 2 * p) (acted : Prop)
+  (pass : acted → A = p * q) (stop : ¬acted → A = q * (p - 1)) (near : 2 * Sieve.Prune.Margin.gap (p * x) (y * A) < y) :
+  (∃ m, 2 * Sieve.Prune.Margin.gap (p * x) (y * (p * m)) < y) ↔ acted
+Sieve.Prune.Margin.relative_bands {x y c d h D : Nat} (hx : 0 < x) (ratio : d * y ≤ c * x)
+  (small : (d + c) * h < (d - c) * D) : (D + h) * y < (D - h) * x
+def SieveRank.Transition : (Nat → Nat) → (Nat → Nat) → Nat → Nat → Prop :=
+fun x y r L =>
+  (∀ (i : Nat), i < L → i < r → x i = y i) ∧
+    ∃ n skip W p,
+      0 < W ∧
+        1 < p ∧
+          n 0 = p ∧
+            (∀ (i j : Nat), i ≤ j → n i ≤ n j) ∧
+              0 < skip 0 ∧
+                (∀ (j : Nat), skip j < skip (j + 1)) ∧
+                  (∀ (j : Nat), r + j < L → x (r + j) * n j = W) ∧
+                    (r < L → y r * p = W) ∧
+                      ∀ (j : Nat), r + (j + 1) < L → y (r + (j + 1)) * n (skip j) * p = W * (p - 1)
+def SieveRank.Fits : {α : Type} → (Nat → α) → (Nat → Option α) → Nat → Nat → Nat → Prop :=
+fun {α} x z L e s => SieveRank.bad x z L ≤ e ∧ SieveRank.lost z L ≤ s
+SieveRank.compareStages (w : Nat → Nat → Nat) {r t L i : Nat} (rt : r < t) (hi : i < L)
+  (step : ∀ (s : Nat), r ≤ s → s < t → SieveRank.Transition (w s) (w (s + 1)) s L) :
+  (i ≤ r → w r i = w t i) ∧ (r < i → w t i < w r i)
+SieveRank.ratio_eq_iff (w : Nat → Nat → Nat) {r t L i k : Nat} (rt : r < t) (hi : i < L) (hk : k ≠ 0)
+  (step : ∀ (s : Nat), r ≤ s → s < t → SieveRank.Transition (w s) (w (s + 1)) s L) : w r i ^ k = w t i ^ k ↔ i ≤ r
+SieveRank.sharp (w : Nat → Nat → Nat) {r t L k : Nat} (rt : r < t) (hk : k ≠ 0)
+  (step : ∀ (u : Nat), r ≤ u → u < t → SieveRank.Transition (w u) (w (u + 1)) u L) (e s : Nat) :
+  (¬∃ z, SieveRank.Fits (fun i => w r i ^ k) z L e s ∧ SieveRank.Fits (fun i => w t i ^ k) z L e s) ↔
+    r + 2 + 2 * e + s ≤ L
+Sieve.Prune.Occupancy.buffer {p H T D c d S : Nat} (hp : 2 ≤ p) (hd : 0 < d) (scale : p * c + d ≤ p * d) (head : S ≤ H)
+  (removed : p * p * D ≤ S) (part : D ≤ T) :
+  2 * p * (c * (H + T)) + d * S ≤ 2 * p * Sieve.Prune.Occupancy.numerator H T D c d
+Sieve.Prune.Occupancy.sandwich {p H T D c d S : Nat} (hp : 2 ≤ p) (hd : 0 < d) (hs : 0 < S) (ht : 0 < T)
+  (scale : p * c + d ≤ p * d) (head : S ≤ H) (removed : p * p * D ≤ S) (part : D ≤ T) :
+  c * (H + T) < Sieve.Prune.Occupancy.numerator H T D c d ∧ Sieve.Prune.Occupancy.numerator H T D c d < d * (H + T)
+Sieve.Prune.Occupancy.normalized {F g c d x : Nat} (hx : 0 < x) (between : c * F < g ∧ g < d * F) :
+  c * x * F < x * g ∧ x * g < d * x * F
+Sieve.Prune.Occupancy.strict_transfer (head tail : List (Nat × Nat)) {A B z : Nat} (sep : A < B)
+  (positive : 0 < (List.map Prod.fst head).sum) (balance : (List.map Prod.fst head).sum = (List.map Prod.fst tail).sum)
+  (gain : ∀ (i : Nat × Nat), i ∈ head → z * i.snd ≤ A * i.fst)
+  (loss : ∀ (i : Nat × Nat), i ∈ tail → B * i.fst ≤ z * i.snd) :
+  (List.map Prod.snd head).sum < (List.map Prod.snd tail).sum
+Sieve.Prune.unpruned_degree {N i : Nat} (hi : 0 < i) (hin : i ≤ N) :
+  Sieve.Prune.degreeAt 0 N i = N / i + DivisibilityWalk.Finite.tau i i - 2
+Sieve.Prune.zeta_gap {N R m : Nat} (hR : N ≤ R ^ 2) (hm : N ≤ 2 ^ m) (k : Nat) :
+  (DivisibilityWalk.Finite.S N fun i =>
+      DivisibilityWalk.Finite.gap (Sieve.Prune.degreeAt 0 N i ^ (k + 2)) ((N / i) ^ (k + 2))) ≤
+    3 * (k + 2) * (2 * R + 2) * (m + 1) * N ^ (k + 1)
+Sieve.Prune.cofactor {t i j : Nat} (hi : 1 < i) :
+  Sieve.Prune.RowAt t i (i * j) ↔
+    Sieve.Prune.Residual (min t (i - 1)) i ∧ 1 < j ∧ Sieve.Prune.Residual (min t (i - 1)) j
+Sieve.Prune.outgoing {t i : Nat} (hi : 1 < i) (N : Nat) :
+  (DivisibilityWalk.Finite.S N fun n => Sieve.Prune.flag (Sieve.Prune.RowAt t i n)) =
+    Sieve.Prune.flag (Sieve.Prune.Residual (min t (i - 1)) i) *
+      DivisibilityWalk.Finite.S (N / i) fun j => Sieve.Prune.flag (1 < j ∧ Sieve.Prune.Residual (min t (i - 1)) j)
+Sieve.Prune.sieve_at_every_stage {n : Nat} (hn : 1 < n) (t : Nat) : (¬∃ i, Sieve.Prune.RowAt t i n) ↔ Sieve.Prime n
+Sieve.Prune.uncut {i j : Nat} (hi : 0 < i) (hj : 0 < j) : Sieve.Prune.edgeNum 0 i j = DivisibilityWalk.Finite.adj i j
+Sieve.Prune.moment_chain {t u : Nat} (le : t ≤ u) (N k : Nat) :
+  Sieve.Prune.moment N k (Sieve.Prune.degreeAt u N) ≤ Sieve.Prune.moment N k (Sieve.Prune.degreeAt t N)
+Sieve.Prune.final_edges {t i j : Nat} (hi : 0 < i) (hj : 0 < j) (it : i ≤ t) (jt : j ≤ t) :
+  Sieve.Prune.edgeNum t i j = Sieve.Prune.off i j
+Sieve.Prune.Walk.shared_least (N k : Nat) :
+  Sieve.Prune.Walk.draws N (k + 1) (Sieve.Prune.Walk.sameLeast N) =
+    DivisibilityWalk.Finite.S N fun p =>
+      if Sieve.Prime p then
+        (DivisibilityWalk.Finite.S N fun i => DivisibilityWalk.Finite.mark (Sieve.Prune.root i) p) ^ (k + 1)
+      else 0
+Sieve.Prune.Walk.pruned_law {N : Nat} (h : 2 ≤ N) (k : Nat) :
+  Sieve.Prune.Walk.inverseHub N (k + 1) Sieve.Prune.off =
+    ↑((N - 1) ^ (k + 1) + Sieve.Prune.Walk.draws N (k + 1) (Sieve.Prune.Walk.sameLeast N) +
+          2 ^ (k + 1) * (N - 1 - DivisibilityWalk.Finite.S N fun i => Sieve.Prune.flag (Sieve.Prime i))) /
+      ↑((N - 1) ^ (k + 1))
+Sieve.Prune.lower_frame {N : Nat} {X : DivisibilityMinimum.Expr} (s : Sieve.Prune.SieveTerm N X)
+  (b : Sieve.Prune.BothWays X) {ps : List Nat} (nd : ps.Nodup) (act : ∀ (p : Nat), p ∈ ps → Sieve.Prune.Active N p)
+  {r : Nat} (hr : Sieve.Prime r) (large : N < r * r) (edge : Sieve.Prune.arc X 1 r) : 2 * ps.length + 2 ≤ X.products
+Sieve.Prune.framed_realized {N : Nat} {R : Nat → Nat → Prop} {ps : List Nat} (a : Sieve.Prune.Allowed N R)
+  (all : Sieve.Prune.Complete N ps) :
+  Sieve.Prune.SieveTerm N (Sieve.Prune.framed N R ps) ∧
+    Sieve.Prune.BothWays (Sieve.Prune.framed N R ps) ∧
+      ∀ (r : Nat), Sieve.Prune.Body N r → Sieve.Prune.arc (Sieve.Prune.framed N R ps) 1 r
+Sieve.Prune.frame_ports {N : Nat} {R : Nat → Nat → Prop} {ps : List Nat} (hn : 1 ≤ N) (a : Sieve.Prune.Allowed N R)
+  (all : Sieve.Prune.Complete N ps) (x : GraphAlgebra.Port Nat) :
+  ((Sieve.Prune.framed N R ps).graph.sinks x ↔ ∃ i, 1 ≤ i ∧ i ≤ N ∧ x = GraphAlgebra.Port.atom i) ∧
+    ((Sieve.Prune.framed N R ps).graph.sources x ↔ ∃ i, 1 ≤ i ∧ i ≤ N ∧ x = GraphAlgebra.Port.atom i)
+Sieve.Prune.costs (N : Nat) (R : Nat → Nat → Prop) (ps : List Nat) :
+  (Sieve.Prune.middleTerm N R false ps).products = ps.length ∧
+    (Sieve.Prune.middleTerm N R true ps).products = 2 * ps.length ∧
+      (Sieve.Prune.framed N R ps).products = 2 * ps.length + 2
+Sieve.Prune.optimize_frame {N r : Nat} (hr : Sieve.Prime r) (br : r ≤ N) (large : N < r * r) :
+  have T := Sieve.Prune.framed N (Sieve.Prune.fromRanks N) (Sieve.Prune.centers N);
+  Sieve.Prune.SieveTerm N T ∧
+    Sieve.Prune.BothWays T ∧
+      (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc T 1 i) ∧
+        T.products = 2 * (Sieve.Prune.centers N).length + 2 ∧
+          ∀ (X : DivisibilityMinimum.Expr),
+            Sieve.Prune.SieveTerm N X →
+              Sieve.Prune.BothWays X →
+                (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc X 1 i) → T.products ≤ X.products
+Sieve.Prune.majorization {N : Nat} {f : Nat → Nat} {rows : List (Nat × Nat)}
+  (ok : ∀ (n : Nat), 1 < n → n ≤ N → ¬Sieve.Prime n → 1 < f n ∧ f n < n ∧ f n ∣ n) (ord : Sieve.Prune.Ordered rows)
+  (initial :
+    ∀ (p : Nat), p ∈ List.map Prod.fst rows → ∀ (q : Nat), Sieve.Prime q → q ≤ p → q ∈ List.map Prod.fst rows) :
+  Sieve.Prune.assignedCount N f (List.map Prod.snd rows) ≤
+    Sieve.Prune.assignedCount N Sieve.Prune.root (List.map Prod.fst rows)
+Sieve.Prune.power_sum {u v : Nat → Nat} {L : Nat} (hu : Sieve.Prune.Desc L u) (hv : Sieve.Prune.Desc L v)
+  (p : Sieve.Prune.PrefixLE L u v) (k i : Nat) : i ≤ L → Sieve.Prune.moment i k u ≤ Sieve.Prune.moment i k v
+Sieve.Prune.assigned_le_covered {f : Nat → Nat} {N : Nat}
+  (ok : ∀ (n : Nat), 1 < n → n ≤ N → ¬Sieve.Prime n → 1 < f n ∧ f n < n ∧ f n ∣ n) (T : List Nat) :
+  Sieve.Prune.assignedCount N f T ≤ Sieve.Prune.size N T
+Sieve.Prune.hall_rows (block slots : List Nat) :
+  (∀ (X : List Nat), X.Sublist slots → X.length ≤ Sieve.Prune.capacity block X) ↔
+    ∀ (T : List Nat), T ⊆ slots → (List.filter (fun p => decide (p ∈ T)) slots).length ≤ Sieve.Prune.capacity block T
+Sieve.Prune.block_slack {requested observed expected P k : Nat} (pos : 0 < P)
+  (quota : (k + 1) * (requested * P) ≤ k * expected) (err : expected ≤ observed * P + P * P)
+  (length : (k + 1) * (P * P) ≤ expected) : requested ≤ observed
+def Sieve.Prune.Desc : Nat → (Nat → Nat) → Prop :=
+fun L v => ∀ (i j : Nat), 0 < i → i ≤ j → j ≤ L → v j ≤ v i
+def Sieve.Prune.PrefixLE : Nat → (Nat → Nat) → (Nat → Nat) → Prop :=
+fun L u v => ∀ (i : Nat), i ≤ L → DivisibilityWalk.Finite.S i u ≤ DivisibilityWalk.Finite.S i v
+def Sieve.Prune.moved : (Nat → Nat) → Nat → Nat → Nat :=
+fun v m i => if i = 1 then m else if i = 2 then v 1 + v 2 - m else v i
+Sieve.Prune.cap_moment {u v : Nat → Nat} {m L : Nat} (hu : Sieve.Prune.Desc L u) (hv : Sieve.Prune.Desc L v)
+  (p : Sieve.Prune.PrefixLE L u v) (cap : u 1 ≤ m) (b : m ≤ v 1) (a : v 1 + v 2 ≤ 2 * m) (k : Nat) :
+  Sieve.Prune.moment L k u ≤ Sieve.Prune.moment L k (Sieve.Prune.moved v m)
+Sieve.Prune.low_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)
+  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (cap : u 1 ≤ m) (b : m ≤ v 1) (a : v 1 + v 2 ≤ 2 * m)
+  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A ≤ A') :
+  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)
+Sieve.Prune.high_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)
+  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (l : 2 ≤ L) (big : m ≤ u 1) (a : v 1 + v 2 ≤ 2 * m)
+  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A + u 1 ^ k ≤ A' + m ^ k) :
+  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)
+structure Sieve.Schedule.Quota (F : Nat → Nat) : Prop
+number of parameters: 1
+fields:
+  Sieve.Schedule.Quota.zero : F 0 = 0
+  Sieve.Schedule.Quota.first : F 1 = 0
+  Sieve.Schedule.Quota.step : ∀ (j : Nat), F j ≤ F (j + 1) ∧ F (j + 1) ≤ F j + 1
+constructor:
+  Sieve.Schedule.Quota.mk {F : Nat → Nat} (zero : F 0 = 0) (first : F 1 = 0)
+    (step : ∀ (j : Nat), F j ≤ F (j + 1) ∧ F (j + 1) ≤ F j + 1) : Sieve.Schedule.Quota F
+Sieve.Schedule.count_moves {F : Nat → Nat} (h : Sieve.Schedule.Quota F) (j : Nat) : Sieve.Schedule.moves F j = F j
+Sieve.Schedule.valid_target {F : Nat → Nat} (h : Sieve.Schedule.Quota F) {j N : Nat} (inRange : j ≤ N / 6)
+  (chosen : Sieve.Schedule.move F j = 1) : 2 ∣ 6 * j ∧ 3 ∣ 6 * j ∧ 3 ^ 2 ≤ 6 * j ∧ 6 * j ≤ N
+Sieve.Schedule.million_floor {F : Nat → Nat} (h : Sieve.Schedule.Quota F) (lo : 6408582849 < 100000 * (F 166666 + 1))
+  (hi : 100000 * F 166666 ≤ 6408582881) : Sieve.Schedule.through F 1000000 = 64085
+Sieve.Schedule.million {a b : Nat} (h : a < b) (lo : 6408582849 * b ≤ 100000 * (a * 166666))
+  (hi : 100000 * (a * 166666) ≤ 6408582881 * b) : Sieve.Schedule.through (Sieve.Schedule.quota a b) 1000000 = 64085
+Sieve.FiniteInputs.pairCount_eq (x : Nat) :
+  Sieve.FiniteInputs.pairCount x = Sieve.FiniteInputs.sum1 (Sieve.FiniteInputs.pairSize x) 31
+Sieve.FiniteInputs.rank_inputs :
+  1000 / 4 + Sieve.FiniteInputs.pairCount 4 - 2 = 251 ∧
+    Sieve.FiniteInputs.coprimeCount 2 (1000 / 5) = 100 ∧
+      Sieve.FiniteInputs.coprimeCount 6 (1000 / 5) = 67 ∧ min (251 - 100) (100 - 67) = 33
+Sieve.FiniteInputs.squared_norm :
+  Sieve.FiniteInputs.sum1 (fun x => (1000 / x + Sieve.FiniteInputs.pairCount x - 2) ^ 2) 1000 = 1720474
+Sieve.FiniteInputs.taylor_certificate :
+  have Z := 1720474;
+  have U := 262000 * 33 ^ 2;
+  have V := 16 * Z;
+  80 * Z * (Sieve.FiniteInputs.fact 17 * V ^ 17) < 67 ^ 2 * Sieve.FiniteInputs.scaledTaylor 17 U V
+'Sieve.Prune.Walk.at_label' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Walk.agreement' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Walk.hub_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Walk.stage_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Decode.test' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Decode.first_failure' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Decode.correct' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Decode.identifiable_scaled' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Decode.realizable' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Decode.first_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.marker' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Margin.exact_margin' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Margin.integral_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Margin.relative_bands' depends on axioms: [propext, Quot.sound]
+'SieveRank.compareStages' depends on axioms: [propext, Quot.sound]
+'SieveRank.ratio_eq_iff' depends on axioms: [propext, Quot.sound]
+'SieveRank.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Occupancy.buffer' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Occupancy.sandwich' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Occupancy.normalized' depends on axioms: [propext]
+'Sieve.Prune.Occupancy.strict_transfer' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.unpruned_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.zeta_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.cofactor' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.outgoing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.sieve_at_every_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.uncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.moment_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.final_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Walk.shared_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Walk.pruned_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.lower_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.framed_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.frame_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.costs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.optimize_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.majorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.power_sum' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.assigned_le_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.hall_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.block_slack' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.cap_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.low_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.high_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Schedule.count_moves' depends on axioms: [propext, Quot.sound]
+'Sieve.Schedule.valid_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Schedule.million_floor' depends on axioms: [propext, Quot.sound]
+'Sieve.Schedule.million' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.FiniteInputs.pairCount_eq' does not depend on any axioms
+'Sieve.FiniteInputs.rank_inputs' does not depend on any axioms
+'Sieve.FiniteInputs.squared_norm' does not depend on any axioms
+'Sieve.FiniteInputs.taylor_certificate' does not depend on any axioms

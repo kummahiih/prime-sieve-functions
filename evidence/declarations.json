@@ -1,0 +1,700 @@
+{
+  "toolchain": "leanprover/lean4:v4.34.0",
+  "description": "Imported Lean signatures, including hypotheses. The analytic passage to the graph laws is described in the manuscript.",
+  "declarations": [
+    {
+      "name": "Sieve.Prune.Walk.at_label",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 76,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.at_label",
+      "output": "Sieve.Prune.Walk.at_label (N k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i) (x : Nat) :\n  Sieve.Prune.Walk.atLabel N k A x = DivisibilityWalk.Finite.S N (A x) ^ k",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Walk.agreement",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 81,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.agreement",
+      "output": "Sieve.Prune.Walk.agreement (N k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i) :\n  Sieve.Prune.Walk.agree N k A = Sieve.Prune.moment N k fun x => DivisibilityWalk.Finite.S N (A x)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Walk.hub_law",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 103,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.hub_law",
+      "output": "Sieve.Prune.Walk.hub_law {N : Nat} (h : 2 ≤ N) (k : Nat) {A : Nat → Nat → Nat} (sym : ∀ (i j : Nat), A i j = A j i)\n  (hub : DivisibilityWalk.Finite.S N (A 1) = N - 1) :\n  0 < Sieve.Prune.Walk.agree N (k + 1) A ∧\n    Sieve.Prune.Walk.inverseHub N (k + 1) A =\n      ↑(Sieve.Prune.moment N (k + 1) fun x => DivisibilityWalk.Finite.S N (A x)) / ↑((N - 1) ^ (k + 1))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Walk.stage_law",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 113,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.stage_law",
+      "output": "Sieve.Prune.Walk.stage_law {N : Nat} (h : 2 ≤ N) (k t : Nat) :\n  Sieve.Prune.Walk.inverseHub N (k + 1) (Sieve.Prune.edgeNum t) =\n    ↑(Sieve.Prune.moment N (k + 1) (Sieve.Prune.degreeAt t N)) / ↑((N - 1) ^ (k + 1))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.Prefix",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 46,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#print Sieve.Prune.Decode.Prefix",
+      "output": "inductive Sieve.Prune.Decode.Prefix : Nat → Nat → Nat → List Nat → List Nat → Prop\nnumber of parameters: 2\nconstructors:\nSieve.Prune.Decode.Prefix.last : ∀ {p q R a b : Nat} {ws : List Nat},\n  0 < R →\n    Sieve.Prime p → Sieve.Prime q → p < q → R = a * p → R = b * q → Sieve.Prune.Decode.Prefix p q R (a :: b :: ws) []\nSieve.Prune.Decode.Prefix.step : ∀ {p q R a b r : Nat} {ws ps : List Nat},\n  Sieve.Prime r →\n    R = a * r →\n      Sieve.Prune.Decode.Prefix p q (R - a) (b :: ws) ps → Sieve.Prune.Decode.Prefix p q R (a :: b :: ws) (r :: ps)"
+    },
+    {
+      "name": "Sieve.Prune.Decode.test",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 26,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.test",
+      "output": "Sieve.Prune.Decode.test {R a b p q t : Nat} (pos : 0 < R) (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q)\n  (ha : R = a * p) (hb : (if p ≤ t then R - a else R) = b * q) : b ∣ R - a ↔ p ≤ t",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.first_failure",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 12,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.first_failure",
+      "output": "Sieve.Prune.Decode.first_failure {R a b p q : Nat} (pos : 0 < R) (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q)\n  (ha : R = a * p) (hb : R = b * q) : ¬b ∣ R - a",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.correct",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 70,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.correct",
+      "output": "Sieve.Prune.Decode.correct {p q R : Nat} {ws ps : List Nat} (h : Sieve.Prune.Decode.Prefix p q R ws ps) :\n  Sieve.Prune.Decode.decode R ws = some (ps, p, q)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.identifiable_scaled",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 125,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.identifiable_scaled",
+      "output": "Sieve.Prune.Decode.identifiable_scaled {p q p' q' R R' : Nat} {ws ws' ps ps' : List Nat}\n  (h : Sieve.Prune.Decode.Prefix p q R ws ps) (h' : Sieve.Prune.Decode.Prefix p' q' R' ws' ps')\n  (same : List.map (fun x => R' * x) ws = List.map (fun x => R * x) ws') : ps = ps' ∧ p = p' ∧ q = q'",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.realizable",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 106,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.realizable",
+      "output": "Sieve.Prune.Decode.realizable {p q : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q) (ps : List Nat)\n  (primes : ∀ (r : Nat), r ∈ ps → Sieve.Prime r) :\n  ∃ a b ws, Sieve.Prune.Decode.Prefix p q (ps.prod * (p * q)) (a :: b :: ws) ps",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Decode.first_two",
+      "file": "lean/LatticeFiltration/Sieve/Decode.lean",
+      "line": 135,
+      "source_sha256": "f4a992071e2664cdd40a71fdcdc292a1f50d22faec821a33b238df5af6d6fd31",
+      "query": "#check Sieve.Prune.Decode.first_two",
+      "output": "Sieve.Prune.Decode.first_two {t p q : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (tp : t < p) (pq : p < q)\n  (first : ∀ (r : Nat), Sieve.Prime r → t < r → p ≤ r) (next : ∀ (r : Nat), Sieve.Prime r → p < r → q ≤ r)\n  (gap : q < 2 * p) {n : Nat} (hn : 1 < n) (le : n ≤ q) : Sieve.Prune.Residual t n ↔ n = p ∨ n = q",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.marker",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 212,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.marker",
+      "output": "Sieve.Prune.marker {p q t : Nat} (hp : Sieve.Prime p) (hq : Sieve.Prime q) (lt : p < q) :\n  Sieve.Prune.RowAt t q (p * q) ↔ t < p",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Margin.exact_margin",
+      "file": "lean/LatticeFiltration/Sieve/Margin.lean",
+      "line": 19,
+      "source_sha256": "164dd25c2e3574279b1c7822db8f93145159210558dd92c7ca035df1da354c7f",
+      "query": "#check Sieve.Prune.Margin.exact_margin",
+      "output": "Sieve.Prune.Margin.exact_margin {p q : Nat} (hp : 1 < p) (lo : p < q) (hi : q < 2 * p) :\n  have d := min (q - p) (2 * p - q);\n  1 ≤ d ∧\n    (∀ (m : Nat), d ≤ Sieve.Prune.Margin.gap (q * (p - 1)) (p * m)) ∧\n      (Sieve.Prune.Margin.gap (q * (p - 1)) (p * (q - 2)) = d ∨ Sieve.Prune.Margin.gap (q * (p - 1)) (p * (q - 1)) = d)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Margin.integral_test",
+      "file": "lean/LatticeFiltration/Sieve/Margin.lean",
+      "line": 41,
+      "source_sha256": "164dd25c2e3574279b1c7822db8f93145159210558dd92c7ca035df1da354c7f",
+      "query": "#check Sieve.Prune.Margin.integral_test",
+      "output": "Sieve.Prune.Margin.integral_test {p q A x y : Nat} (hp : 1 < p) (lo : p < q) (hi : q < 2 * p) (acted : Prop)\n  (pass : acted → A = p * q) (stop : ¬acted → A = q * (p - 1)) (near : 2 * Sieve.Prune.Margin.gap (p * x) (y * A) < y) :\n  (∃ m, 2 * Sieve.Prune.Margin.gap (p * x) (y * (p * m)) < y) ↔ acted",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Margin.relative_bands",
+      "file": "lean/LatticeFiltration/Sieve/Margin.lean",
+      "line": 133,
+      "source_sha256": "164dd25c2e3574279b1c7822db8f93145159210558dd92c7ca035df1da354c7f",
+      "query": "#check Sieve.Prune.Margin.relative_bands",
+      "output": "Sieve.Prune.Margin.relative_bands {x y c d h D : Nat} (hx : 0 < x) (ratio : d * y ≤ c * x)\n  (small : (d + c) * h < (d - c) * D) : (D + h) * y < (D - h) * x",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Transition",
+      "file": "lean/LatticeFiltration/Sieve/RankOrder.lean",
+      "line": 40,
+      "source_sha256": "e95972146adeeee326be9b3987ff285c26b1b63994ef5eb16cb39d1592499e5e",
+      "query": "#print SieveRank.Transition",
+      "output": "def SieveRank.Transition : (Nat → Nat) → (Nat → Nat) → Nat → Nat → Prop :=\nfun x y r L =>\n  (∀ (i : Nat), i < L → i < r → x i = y i) ∧\n    ∃ n skip W p,\n      0 < W ∧\n        1 < p ∧\n          n 0 = p ∧\n            (∀ (i j : Nat), i ≤ j → n i ≤ n j) ∧\n              0 < skip 0 ∧\n                (∀ (j : Nat), skip j < skip (j + 1)) ∧\n                  (∀ (j : Nat), r + j < L → x (r + j) * n j = W) ∧\n                    (r < L → y r * p = W) ∧\n                      ∀ (j : Nat), r + (j + 1) < L → y (r + (j + 1)) * n (skip j) * p = W * (p - 1)"
+    },
+    {
+      "name": "SieveRank.Fits",
+      "file": "lean/LatticeFiltration/Sieve/Correction.lean",
+      "line": 29,
+      "source_sha256": "6003876bd8e8297438ec5ba2f9995f82f153a6bf018704d7d329efb922c6d95a",
+      "query": "#print SieveRank.Fits",
+      "output": "def SieveRank.Fits : {α : Type} → (Nat → α) → (Nat → Option α) → Nat → Nat → Nat → Prop :=\nfun {α} x z L e s => SieveRank.bad x z L ≤ e ∧ SieveRank.lost z L ≤ s"
+    },
+    {
+      "name": "SieveRank.compareStages",
+      "file": "lean/LatticeFiltration/Sieve/RankOrder.lean",
+      "line": 73,
+      "source_sha256": "e95972146adeeee326be9b3987ff285c26b1b63994ef5eb16cb39d1592499e5e",
+      "query": "#check SieveRank.compareStages",
+      "output": "SieveRank.compareStages (w : Nat → Nat → Nat) {r t L i : Nat} (rt : r < t) (hi : i < L)\n  (step : ∀ (s : Nat), r ≤ s → s < t → SieveRank.Transition (w s) (w (s + 1)) s L) :\n  (i ≤ r → w r i = w t i) ∧ (r < i → w t i < w r i)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.ratio_eq_iff",
+      "file": "lean/LatticeFiltration/Sieve/RankOrder.lean",
+      "line": 97,
+      "source_sha256": "e95972146adeeee326be9b3987ff285c26b1b63994ef5eb16cb39d1592499e5e",
+      "query": "#check SieveRank.ratio_eq_iff",
+      "output": "SieveRank.ratio_eq_iff (w : Nat → Nat → Nat) {r t L i k : Nat} (rt : r < t) (hi : i < L) (hk : k ≠ 0)\n  (step : ∀ (s : Nat), r ≤ s → s < t → SieveRank.Transition (w s) (w (s + 1)) s L) : w r i ^ k = w t i ^ k ↔ i ≤ r",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.sharp",
+      "file": "lean/LatticeFiltration/Sieve/Correction.lean",
+      "line": 95,
+      "source_sha256": "6003876bd8e8297438ec5ba2f9995f82f153a6bf018704d7d329efb922c6d95a",
+      "query": "#check SieveRank.sharp",
+      "output": "SieveRank.sharp (w : Nat → Nat → Nat) {r t L k : Nat} (rt : r < t) (hk : k ≠ 0)\n  (step : ∀ (u : Nat), r ≤ u → u < t → SieveRank.Transition (w u) (w (u + 1)) u L) (e s : Nat) :\n  (¬∃ z, SieveRank.Fits (fun i => w r i ^ k) z L e s ∧ SieveRank.Fits (fun i => w t i ^ k) z L e s) ↔\n    r + 2 + 2 * e + s ≤ L",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Occupancy.buffer",
+      "file": "lean/LatticeFiltration/Sieve/Occupancy.lean",
+      "line": 19,
+      "source_sha256": "497d8c8055f46bc5033d23abcfecb68a222a8513fb48583f3640820749fd9616",
+      "query": "#check Sieve.Prune.Occupancy.buffer",
+      "output": "Sieve.Prune.Occupancy.buffer {p H T D c d S : Nat} (hp : 2 ≤ p) (hd : 0 < d) (scale : p * c + d ≤ p * d) (head : S ≤ H)\n  (removed : p * p * D ≤ S) (part : D ≤ T) :\n  2 * p * (c * (H + T)) + d * S ≤ 2 * p * Sieve.Prune.Occupancy.numerator H T D c d",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Occupancy.sandwich",
+      "file": "lean/LatticeFiltration/Sieve/Occupancy.lean",
+      "line": 49,
+      "source_sha256": "497d8c8055f46bc5033d23abcfecb68a222a8513fb48583f3640820749fd9616",
+      "query": "#check Sieve.Prune.Occupancy.sandwich",
+      "output": "Sieve.Prune.Occupancy.sandwich {p H T D c d S : Nat} (hp : 2 ≤ p) (hd : 0 < d) (hs : 0 < S) (ht : 0 < T)\n  (scale : p * c + d ≤ p * d) (head : S ≤ H) (removed : p * p * D ≤ S) (part : D ≤ T) :\n  c * (H + T) < Sieve.Prune.Occupancy.numerator H T D c d ∧ Sieve.Prune.Occupancy.numerator H T D c d < d * (H + T)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Occupancy.normalized",
+      "file": "lean/LatticeFiltration/Sieve/Occupancy.lean",
+      "line": 75,
+      "source_sha256": "497d8c8055f46bc5033d23abcfecb68a222a8513fb48583f3640820749fd9616",
+      "query": "#check Sieve.Prune.Occupancy.normalized",
+      "output": "Sieve.Prune.Occupancy.normalized {F g c d x : Nat} (hx : 0 < x) (between : c * F < g ∧ g < d * F) :\n  c * x * F < x * g ∧ x * g < d * x * F",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Occupancy.strict_transfer",
+      "file": "lean/LatticeFiltration/Sieve/Occupancy.lean",
+      "line": 96,
+      "source_sha256": "497d8c8055f46bc5033d23abcfecb68a222a8513fb48583f3640820749fd9616",
+      "query": "#check Sieve.Prune.Occupancy.strict_transfer",
+      "output": "Sieve.Prune.Occupancy.strict_transfer (head tail : List (Nat × Nat)) {A B z : Nat} (sep : A < B)\n  (positive : 0 < (List.map Prod.fst head).sum) (balance : (List.map Prod.fst head).sum = (List.map Prod.fst tail).sum)\n  (gain : ∀ (i : Nat × Nat), i ∈ head → z * i.snd ≤ A * i.fst)\n  (loss : ∀ (i : Nat × Nat), i ∈ tail → B * i.fst ≤ z * i.snd) :\n  (List.map Prod.snd head).sum < (List.map Prod.snd tail).sum",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.unpruned_degree",
+      "file": "lean/LatticeFiltration/Sieve/Zeta.lean",
+      "line": 45,
+      "source_sha256": "73dbf406ecd14a1177fb2e0fbabf9460e84f7479c3cc1e0208f19a23e042f3a1",
+      "query": "#check Sieve.Prune.unpruned_degree",
+      "output": "Sieve.Prune.unpruned_degree {N i : Nat} (hi : 0 < i) (hin : i ≤ N) :\n  Sieve.Prune.degreeAt 0 N i = N / i + DivisibilityWalk.Finite.tau i i - 2",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.zeta_gap",
+      "file": "lean/LatticeFiltration/Sieve/Zeta.lean",
+      "line": 99,
+      "source_sha256": "73dbf406ecd14a1177fb2e0fbabf9460e84f7479c3cc1e0208f19a23e042f3a1",
+      "query": "#check Sieve.Prune.zeta_gap",
+      "output": "Sieve.Prune.zeta_gap {N R m : Nat} (hR : N ≤ R ^ 2) (hm : N ≤ 2 ^ m) (k : Nat) :\n  (DivisibilityWalk.Finite.S N fun i =>\n      DivisibilityWalk.Finite.gap (Sieve.Prune.degreeAt 0 N i ^ (k + 2)) ((N / i) ^ (k + 2))) ≤\n    3 * (k + 2) * (2 * R + 2) * (m + 1) * N ^ (k + 1)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.cofactor",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 26,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.cofactor",
+      "output": "Sieve.Prune.cofactor {t i j : Nat} (hi : 1 < i) :\n  Sieve.Prune.RowAt t i (i * j) ↔\n    Sieve.Prune.Residual (min t (i - 1)) i ∧ 1 < j ∧ Sieve.Prune.Residual (min t (i - 1)) j",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.outgoing",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 46,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.outgoing",
+      "output": "Sieve.Prune.outgoing {t i : Nat} (hi : 1 < i) (N : Nat) :\n  (DivisibilityWalk.Finite.S N fun n => Sieve.Prune.flag (Sieve.Prune.RowAt t i n)) =\n    Sieve.Prune.flag (Sieve.Prune.Residual (min t (i - 1)) i) *\n      DivisibilityWalk.Finite.S (N / i) fun j => Sieve.Prune.flag (1 < j ∧ Sieve.Prune.Residual (min t (i - 1)) j)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.sieve_at_every_stage",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 95,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.sieve_at_every_stage",
+      "output": "Sieve.Prune.sieve_at_every_stage {n : Nat} (hn : 1 < n) (t : Nat) : (¬∃ i, Sieve.Prune.RowAt t i n) ↔ Sieve.Prime n",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.uncut",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 157,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.uncut",
+      "output": "Sieve.Prune.uncut {i j : Nat} (hi : 0 < i) (hj : 0 < j) : Sieve.Prune.edgeNum 0 i j = DivisibilityWalk.Finite.adj i j",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.moment_chain",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 146,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.moment_chain",
+      "output": "Sieve.Prune.moment_chain {t u : Nat} (le : t ≤ u) (N k : Nat) :\n  Sieve.Prune.moment N k (Sieve.Prune.degreeAt u N) ≤ Sieve.Prune.moment N k (Sieve.Prune.degreeAt t N)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.final_edges",
+      "file": "lean/LatticeFiltration/Sieve/Stages.lean",
+      "line": 184,
+      "source_sha256": "76e7fdd28a8e0dc4ff7094d4c882b711cd4de8c09efb5ac5839e61b7eb979af1",
+      "query": "#check Sieve.Prune.final_edges",
+      "output": "Sieve.Prune.final_edges {t i j : Nat} (hi : 0 < i) (hj : 0 < j) (it : i ≤ t) (jt : j ≤ t) :\n  Sieve.Prune.edgeNum t i j = Sieve.Prune.off i j",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Walk.shared_least",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 174,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.shared_least",
+      "output": "Sieve.Prune.Walk.shared_least (N k : Nat) :\n  Sieve.Prune.Walk.draws N (k + 1) (Sieve.Prune.Walk.sameLeast N) =\n    DivisibilityWalk.Finite.S N fun p =>\n      if Sieve.Prime p then\n        (DivisibilityWalk.Finite.S N fun i => DivisibilityWalk.Finite.mark (Sieve.Prune.root i) p) ^ (k + 1)\n      else 0",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Walk.pruned_law",
+      "file": "lean/LatticeFiltration/Sieve/Walk.lean",
+      "line": 201,
+      "source_sha256": "fe960abbe6c4105fe7689209d6f572ccdd75e530d47aa7f063173fced55c6685",
+      "query": "#check Sieve.Prune.Walk.pruned_law",
+      "output": "Sieve.Prune.Walk.pruned_law {N : Nat} (h : 2 ≤ N) (k : Nat) :\n  Sieve.Prune.Walk.inverseHub N (k + 1) Sieve.Prune.off =\n    ↑((N - 1) ^ (k + 1) + Sieve.Prune.Walk.draws N (k + 1) (Sieve.Prune.Walk.sameLeast N) +\n          2 ^ (k + 1) * (N - 1 - DivisibilityWalk.Finite.S N fun i => Sieve.Prune.flag (Sieve.Prime i))) /\n      ↑((N - 1) ^ (k + 1))",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.lower_frame",
+      "file": "lean/LatticeFiltration/Sieve/Packing.lean",
+      "line": 137,
+      "source_sha256": "03c1132da0fe5f8820b436bf058fdcd724b45c7f110f728fb81fc94ce32cc282",
+      "query": "#check Sieve.Prune.lower_frame",
+      "output": "Sieve.Prune.lower_frame {N : Nat} {X : DivisibilityMinimum.Expr} (s : Sieve.Prune.SieveTerm N X)\n  (b : Sieve.Prune.BothWays X) {ps : List Nat} (nd : ps.Nodup) (act : ∀ (p : Nat), p ∈ ps → Sieve.Prune.Active N p)\n  {r : Nat} (hr : Sieve.Prime r) (large : N < r * r) (edge : Sieve.Prune.arc X 1 r) : 2 * ps.length + 2 ≤ X.products",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.framed_realized",
+      "file": "lean/LatticeFiltration/Sieve/Equation.lean",
+      "line": 183,
+      "source_sha256": "f2e218b5c3c0a8df146f51b8a95c3d7bb14e7839a0f5ebebeb04dbc224e3ed96",
+      "query": "#check Sieve.Prune.framed_realized",
+      "output": "Sieve.Prune.framed_realized {N : Nat} {R : Nat → Nat → Prop} {ps : List Nat} (a : Sieve.Prune.Allowed N R)\n  (all : Sieve.Prune.Complete N ps) :\n  Sieve.Prune.SieveTerm N (Sieve.Prune.framed N R ps) ∧\n    Sieve.Prune.BothWays (Sieve.Prune.framed N R ps) ∧\n      ∀ (r : Nat), Sieve.Prune.Body N r → Sieve.Prune.arc (Sieve.Prune.framed N R ps) 1 r",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.frame_ports",
+      "file": "lean/LatticeFiltration/Sieve/Equation.lean",
+      "line": 119,
+      "source_sha256": "f2e218b5c3c0a8df146f51b8a95c3d7bb14e7839a0f5ebebeb04dbc224e3ed96",
+      "query": "#check Sieve.Prune.frame_ports",
+      "output": "Sieve.Prune.frame_ports {N : Nat} {R : Nat → Nat → Prop} {ps : List Nat} (hn : 1 ≤ N) (a : Sieve.Prune.Allowed N R)\n  (all : Sieve.Prune.Complete N ps) (x : GraphAlgebra.Port Nat) :\n  ((Sieve.Prune.framed N R ps).graph.sinks x ↔ ∃ i, 1 ≤ i ∧ i ≤ N ∧ x = GraphAlgebra.Port.atom i) ∧\n    ((Sieve.Prune.framed N R ps).graph.sources x ↔ ∃ i, 1 ≤ i ∧ i ≤ N ∧ x = GraphAlgebra.Port.atom i)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.costs",
+      "file": "lean/LatticeFiltration/Sieve/Equation.lean",
+      "line": 49,
+      "source_sha256": "f2e218b5c3c0a8df146f51b8a95c3d7bb14e7839a0f5ebebeb04dbc224e3ed96",
+      "query": "#check Sieve.Prune.costs",
+      "output": "Sieve.Prune.costs (N : Nat) (R : Nat → Nat → Prop) (ps : List Nat) :\n  (Sieve.Prune.middleTerm N R false ps).products = ps.length ∧\n    (Sieve.Prune.middleTerm N R true ps).products = 2 * ps.length ∧\n      (Sieve.Prune.framed N R ps).products = 2 * ps.length + 2",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.optimize_frame",
+      "file": "lean/LatticeFiltration/Sieve/Equation.lean",
+      "line": 244,
+      "source_sha256": "f2e218b5c3c0a8df146f51b8a95c3d7bb14e7839a0f5ebebeb04dbc224e3ed96",
+      "query": "#check Sieve.Prune.optimize_frame",
+      "output": "Sieve.Prune.optimize_frame {N r : Nat} (hr : Sieve.Prime r) (br : r ≤ N) (large : N < r * r) :\n  have T := Sieve.Prune.framed N (Sieve.Prune.fromRanks N) (Sieve.Prune.centers N);\n  Sieve.Prune.SieveTerm N T ∧\n    Sieve.Prune.BothWays T ∧\n      (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc T 1 i) ∧\n        T.products = 2 * (Sieve.Prune.centers N).length + 2 ∧\n          ∀ (X : DivisibilityMinimum.Expr),\n            Sieve.Prune.SieveTerm N X →\n              Sieve.Prune.BothWays X →\n                (∀ (i : Nat), Sieve.Prune.Body N i → Sieve.Prune.arc X 1 i) → T.products ≤ X.products",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.majorization",
+      "file": "lean/LatticeFiltration/Sieve/Loads.lean",
+      "line": 164,
+      "source_sha256": "17596f0aeeffe2972977cbf9cbbf99bdbbff8993ddc6a192769090f5eaa398ad",
+      "query": "#check Sieve.Prune.majorization",
+      "output": "Sieve.Prune.majorization {N : Nat} {f : Nat → Nat} {rows : List (Nat × Nat)}\n  (ok : ∀ (n : Nat), 1 < n → n ≤ N → ¬Sieve.Prime n → 1 < f n ∧ f n < n ∧ f n ∣ n) (ord : Sieve.Prune.Ordered rows)\n  (initial :\n    ∀ (p : Nat), p ∈ List.map Prod.fst rows → ∀ (q : Nat), Sieve.Prime q → q ≤ p → q ∈ List.map Prod.fst rows) :\n  Sieve.Prune.assignedCount N f (List.map Prod.snd rows) ≤\n    Sieve.Prune.assignedCount N Sieve.Prune.root (List.map Prod.fst rows)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.power_sum",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 125,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#check Sieve.Prune.power_sum",
+      "output": "Sieve.Prune.power_sum {u v : Nat → Nat} {L : Nat} (hu : Sieve.Prune.Desc L u) (hv : Sieve.Prune.Desc L v)\n  (p : Sieve.Prune.PrefixLE L u v) (k i : Nat) : i ≤ L → Sieve.Prune.moment i k u ≤ Sieve.Prune.moment i k v",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.assigned_le_covered",
+      "file": "lean/LatticeFiltration/Sieve/Loads.lean",
+      "line": 152,
+      "source_sha256": "17596f0aeeffe2972977cbf9cbbf99bdbbff8993ddc6a192769090f5eaa398ad",
+      "query": "#check Sieve.Prune.assigned_le_covered",
+      "output": "Sieve.Prune.assigned_le_covered {f : Nat → Nat} {N : Nat}\n  (ok : ∀ (n : Nat), 1 < n → n ≤ N → ¬Sieve.Prime n → 1 < f n ∧ f n < n ∧ f n ∣ n) (T : List Nat) :\n  Sieve.Prune.assignedCount N f T ≤ Sieve.Prune.size N T",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.hall_rows",
+      "file": "lean/LatticeFiltration/Sieve/Capacity.lean",
+      "line": 27,
+      "source_sha256": "4fab2e46e336252c3d333d018b7a98cc056b82f7f714ed0bd85b8a45d421d90f",
+      "query": "#check Sieve.Prune.hall_rows",
+      "output": "Sieve.Prune.hall_rows (block slots : List Nat) :\n  (∀ (X : List Nat), X.Sublist slots → X.length ≤ Sieve.Prune.capacity block X) ↔\n    ∀ (T : List Nat), T ⊆ slots → (List.filter (fun p => decide (p ∈ T)) slots).length ≤ Sieve.Prune.capacity block T",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.block_slack",
+      "file": "lean/LatticeFiltration/Sieve/Capacity.lean",
+      "line": 46,
+      "source_sha256": "4fab2e46e336252c3d333d018b7a98cc056b82f7f714ed0bd85b8a45d421d90f",
+      "query": "#check Sieve.Prune.block_slack",
+      "output": "Sieve.Prune.block_slack {requested observed expected P k : Nat} (pos : 0 < P)\n  (quota : (k + 1) * (requested * P) ≤ k * expected) (err : expected ≤ observed * P + P * P)\n  (length : (k + 1) * (P * P) ≤ expected) : requested ≤ observed",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Desc",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 69,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#print Sieve.Prune.Desc",
+      "output": "def Sieve.Prune.Desc : Nat → (Nat → Nat) → Prop :=\nfun L v => ∀ (i j : Nat), 0 < i → i ≤ j → j ≤ L → v j ≤ v i"
+    },
+    {
+      "name": "Sieve.Prune.PrefixLE",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 72,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#print Sieve.Prune.PrefixLE",
+      "output": "def Sieve.Prune.PrefixLE : Nat → (Nat → Nat) → (Nat → Nat) → Prop :=\nfun L u v => ∀ (i : Nat), i ≤ L → DivisibilityWalk.Finite.S i u ≤ DivisibilityWalk.Finite.S i v"
+    },
+    {
+      "name": "Sieve.Prune.moved",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 145,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#print Sieve.Prune.moved",
+      "output": "def Sieve.Prune.moved : (Nat → Nat) → Nat → Nat → Nat :=\nfun v m i => if i = 1 then m else if i = 2 then v 1 + v 2 - m else v i"
+    },
+    {
+      "name": "Sieve.Prune.cap_moment",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 175,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#check Sieve.Prune.cap_moment",
+      "output": "Sieve.Prune.cap_moment {u v : Nat → Nat} {m L : Nat} (hu : Sieve.Prune.Desc L u) (hv : Sieve.Prune.Desc L v)\n  (p : Sieve.Prune.PrefixLE L u v) (cap : u 1 ≤ m) (b : m ≤ v 1) (a : v 1 + v 2 ≤ 2 * m) (k : Nat) :\n  Sieve.Prune.moment L k u ≤ Sieve.Prune.moment L k (Sieve.Prune.moved v m)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.low_certificate",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 222,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#check Sieve.Prune.low_certificate",
+      "output": "Sieve.Prune.low_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)\n  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (cap : u 1 ≤ m) (b : m ≤ v 1) (a : v 1 + v 2 ≤ 2 * m)\n  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A ≤ A') :\n  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.high_certificate",
+      "file": "lean/LatticeFiltration/Sieve/Collision.lean",
+      "line": 233,
+      "source_sha256": "e88153e3ff29c37c97b93df868ef6de4e41bdd37e31867ad9d7086e9514b320b",
+      "query": "#check Sieve.Prune.high_certificate",
+      "output": "Sieve.Prune.high_certificate {u v : Nat → Nat} {m L k F A B A' : Nat} (hu : Sieve.Prune.Desc L u)\n  (hv : Sieve.Prune.Desc L v) (p : Sieve.Prune.PrefixLE L u v) (l : 2 ≤ L) (big : m ≤ u 1) (a : v 1 + v 2 ≤ 2 * m)\n  (size : F + Sieve.Prune.moment L k (Sieve.Prune.moved v m) = A + B) (event : A + u 1 ^ k ≤ A' + m ^ k) :\n  A * (F + Sieve.Prune.moment L k u) ≤ A' * (A + B)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Schedule.Quota",
+      "file": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "line": 15,
+      "source_sha256": "7b5517e08226dc06a31ce861969c8cbda4fe6364a3775c746214566caa9a4f33",
+      "query": "#print Sieve.Schedule.Quota",
+      "output": "structure Sieve.Schedule.Quota (F : Nat → Nat) : Prop\nnumber of parameters: 1\nfields:\n  Sieve.Schedule.Quota.zero : F 0 = 0\n  Sieve.Schedule.Quota.first : F 1 = 0\n  Sieve.Schedule.Quota.step : ∀ (j : Nat), F j ≤ F (j + 1) ∧ F (j + 1) ≤ F j + 1\nconstructor:\n  Sieve.Schedule.Quota.mk {F : Nat → Nat} (zero : F 0 = 0) (first : F 1 = 0)\n    (step : ∀ (j : Nat), F j ≤ F (j + 1) ∧ F (j + 1) ≤ F j + 1) : Sieve.Schedule.Quota F"
+    },
+    {
+      "name": "Sieve.Schedule.count_moves",
+      "file": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "line": 32,
+      "source_sha256": "7b5517e08226dc06a31ce861969c8cbda4fe6364a3775c746214566caa9a4f33",
+      "query": "#check Sieve.Schedule.count_moves",
+      "output": "Sieve.Schedule.count_moves {F : Nat → Nat} (h : Sieve.Schedule.Quota F) (j : Nat) : Sieve.Schedule.moves F j = F j",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Schedule.valid_target",
+      "file": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "line": 45,
+      "source_sha256": "7b5517e08226dc06a31ce861969c8cbda4fe6364a3775c746214566caa9a4f33",
+      "query": "#check Sieve.Schedule.valid_target",
+      "output": "Sieve.Schedule.valid_target {F : Nat → Nat} (h : Sieve.Schedule.Quota F) {j N : Nat} (inRange : j ≤ N / 6)\n  (chosen : Sieve.Schedule.move F j = 1) : 2 ∣ 6 * j ∧ 3 ∣ 6 * j ∧ 3 ^ 2 ≤ 6 * j ∧ 6 * j ≤ N",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Schedule.million_floor",
+      "file": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "line": 61,
+      "source_sha256": "7b5517e08226dc06a31ce861969c8cbda4fe6364a3775c746214566caa9a4f33",
+      "query": "#check Sieve.Schedule.million_floor",
+      "output": "Sieve.Schedule.million_floor {F : Nat → Nat} (h : Sieve.Schedule.Quota F) (lo : 6408582849 < 100000 * (F 166666 + 1))\n  (hi : 100000 * F 166666 ≤ 6408582881) : Sieve.Schedule.through F 1000000 = 64085",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Schedule.million",
+      "file": "lean/LatticeFiltration/Sieve/Schedule.lean",
+      "line": 92,
+      "source_sha256": "7b5517e08226dc06a31ce861969c8cbda4fe6364a3775c746214566caa9a4f33",
+      "query": "#check Sieve.Schedule.million",
+      "output": "Sieve.Schedule.million {a b : Nat} (h : a < b) (lo : 6408582849 * b ≤ 100000 * (a * 166666))\n  (hi : 100000 * (a * 166666) ≤ 6408582881 * b) : Sieve.Schedule.through (Sieve.Schedule.quota a b) 1000000 = 64085",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.FiniteInputs.pairCount_eq",
+      "file": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "line": 34,
+      "source_sha256": "bbfb8f1fd8c25c859dbe3c49795c9793d7ac5d8508cdf698f307771438528332",
+      "query": "#check Sieve.FiniteInputs.pairCount_eq",
+      "output": "Sieve.FiniteInputs.pairCount_eq (x : Nat) :\n  Sieve.FiniteInputs.pairCount x = Sieve.FiniteInputs.sum1 (Sieve.FiniteInputs.pairSize x) 31",
+      "axioms": []
+    },
+    {
+      "name": "Sieve.FiniteInputs.rank_inputs",
+      "file": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "line": 38,
+      "source_sha256": "bbfb8f1fd8c25c859dbe3c49795c9793d7ac5d8508cdf698f307771438528332",
+      "query": "#check Sieve.FiniteInputs.rank_inputs",
+      "output": "Sieve.FiniteInputs.rank_inputs :\n  1000 / 4 + Sieve.FiniteInputs.pairCount 4 - 2 = 251 ∧\n    Sieve.FiniteInputs.coprimeCount 2 (1000 / 5) = 100 ∧\n      Sieve.FiniteInputs.coprimeCount 6 (1000 / 5) = 67 ∧ min (251 - 100) (100 - 67) = 33",
+      "axioms": []
+    },
+    {
+      "name": "Sieve.FiniteInputs.squared_norm",
+      "file": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "line": 46,
+      "source_sha256": "bbfb8f1fd8c25c859dbe3c49795c9793d7ac5d8508cdf698f307771438528332",
+      "query": "#check Sieve.FiniteInputs.squared_norm",
+      "output": "Sieve.FiniteInputs.squared_norm :\n  Sieve.FiniteInputs.sum1 (fun x => (1000 / x + Sieve.FiniteInputs.pairCount x - 2) ^ 2) 1000 = 1720474",
+      "axioms": []
+    },
+    {
+      "name": "Sieve.FiniteInputs.taylor_certificate",
+      "file": "lean/LatticeFiltration/Sieve/FiniteInputs.lean",
+      "line": 64,
+      "source_sha256": "bbfb8f1fd8c25c859dbe3c49795c9793d7ac5d8508cdf698f307771438528332",
+      "query": "#check Sieve.FiniteInputs.taylor_certificate",
+      "output": "Sieve.FiniteInputs.taylor_certificate :\n  have Z := 1720474;\n  have U := 262000 * 33 ^ 2;\n  have V := 16 * Z;\n  80 * Z * (Sieve.FiniteInputs.fact 17 * V ^ 17) < 67 ^ 2 * Sieve.FiniteInputs.scaledTaylor 17 U V",
+      "axioms": []
+    }
+  ]
+}

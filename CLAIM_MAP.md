@@ -2,26 +2,57 @@
 
 **Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements**
 
-Version 3 of certXiv 2612.00128
+Version 4 of certXiv 2612.00128
 
 [Manuscript](paper/sieve-family.pdf) · [Lean sources](lean/LatticeFiltration/Sieve/) · [Numerical verifier](verify_sieve_family.py) · [Expected output](expected-output.txt) · [Tests](tests/)
 
 Lean checks the finite statements in the middle column under their stated hypotheses. The right column identifies the arguments that connect them to the manuscript. A successful kernel replay covers only the formal statements. Python checks particular examples and numerical enclosures separately.
 
+## Verification index
+
+| Evidence | What it covers | How to inspect it |
+| --- | --- | --- |
+| certXiv v3 TCB-2 | Sandboxed Python replay, job `job-cdaaae1bc91a`. It covers the numerical verifier at the [v3 commit](https://github.com/kummahiih/prime-sieve-functions/tree/99f171f802abaf054b9f870d349d0d259cf5821d). | [File identities](evidence/provenance.json) and [expected numerical output](expected-output.txt) |
+| v4 Python, local | Identical output from the unchanged verifier. The 24 local tests include an independent graph construction, the squared-norm decomposition and exact Taylor bounds. | [Run](evidence/verifier-output.txt), [tests](evidence/python-tests.txt) and [new checks](tests/test_finite_inputs.py) |
+| v4 Lean 4.34.0, local | 23 kernel-replayed project modules. The 14 direct claims name individual declarations and state their hypotheses. | [Replay](evidence/lean-replay.txt), [queries](evidence/Declarations.lean) and [52 signatures with 7 supporting definitions](evidence/declarations.json) |
+| Written arguments | The graph-to-prefix step, infinite and real-valued claims, statistical guarantees, Hall application and optimization arguments. | [Paper](paper/sieve-family.pdf), particularly pp. 8–12 and 28–29 |
+| Bibliographic evidence | Exact locators, statements used and scope boundaries for the four reviewed entries. | [Source notes](evidence/SOURCES.md) and [metadata](evidence/references.json) |
+
+The [claim mappings](claim-mappings.json) quote the accompanying TeX source. The [local index](evidence/index.json) links the 44 records to source lines, pages, dependencies and where applicable exact signatures. A finite analogue is listed separately when the analytic proof does not logically depend on it. The generic `GraphAlgebra` module supplies infrastructure and has no direct paper claim.
+
+## Direct declaration links
+
+| Claim key | Qualified theorem | Source location |
+| --- | --- | --- |
+| `hub-law` | `Sieve.Prune.Walk.hub_law` | [Walk.lean, line 103](lean/LatticeFiltration/Sieve/Walk.lean#L103) |
+| `prefix-decoder` | `Sieve.Prune.Decode.correct` | [Decode.lean, line 70](lean/LatticeFiltration/Sieve/Decode.lean#L70) |
+| `sharp-exact` | `SieveRank.sharp` | [Correction.lean, line 95](lean/LatticeFiltration/Sieve/Correction.lean#L95) |
+| `finite-transfer` | `Sieve.Prune.Occupancy.strict_transfer` | [Occupancy.lean, line 96](lean/LatticeFiltration/Sieve/Occupancy.lean#L96) |
+| `fourth-inputs` | `Sieve.FiniteInputs.rank_inputs` | [FiniteInputs.lean, line 38](lean/LatticeFiltration/Sieve/FiniteInputs.lean#L38) |
+| `squared-norm` | `Sieve.FiniteInputs.squared_norm` | [FiniteInputs.lean, line 46](lean/LatticeFiltration/Sieve/FiniteInputs.lean#L46) |
+| `taylor` | `Sieve.FiniteInputs.taylor_certificate` | [FiniteInputs.lean, line 64](lean/LatticeFiltration/Sieve/FiniteInputs.lean#L64) |
+| `frame-cost` | `Sieve.Prune.optimize_frame` | [Equation.lean, line 244](lean/LatticeFiltration/Sieve/Equation.lean#L244) |
+| `load-comparison` | `Sieve.Prune.majorization` | [Loads.lean, line 164](lean/LatticeFiltration/Sieve/Loads.lean#L164) |
+| `hall-rows` | `Sieve.Prune.hall_rows` | [Capacity.lean, line 27](lean/LatticeFiltration/Sieve/Capacity.lean#L27) |
+| `block-slack` | `Sieve.Prune.block_slack` | [Capacity.lean, line 46](lean/LatticeFiltration/Sieve/Capacity.lean#L46) |
+| `low-event` | `Sieve.Prune.low_certificate` | [Collision.lean, line 222](lean/LatticeFiltration/Sieve/Collision.lean#L222) |
+| `high-event` | `Sieve.Prune.high_certificate` | [Collision.lean, line 233](lean/LatticeFiltration/Sieve/Collision.lean#L233) |
+| `quota-floor` | `Sieve.Schedule.million_floor` | [Schedule.lean, line 61](lean/LatticeFiltration/Sieve/Schedule.lean#L61) |
+
 ## Theorem guide
 
 | Claim | Lean evidence | Other evidence and scope |
 | --- | --- | --- |
-| **1. Recovering the pruning stage** | [Decode](lean/LatticeFiltration/Sieve/Decode.lean) proves `first_failure`, `test`, `correct`, `identifiable_scaled`, `realizable` and `first_two`. The finite decoder assumes `Prefix` as detailed below. | The paper derives the exact limiting weights, orders them, handles full pruning, proves the sharp ratio prefix length and applies unique factorization. [Decoder tests](tests/test_decode.py) reconstruct the integers through 257 at stages 0 through 53. |
-| **1A. Errors and erasures** | [Stages](lean/LatticeFiltration/Sieve/Stages.lean) proves `marker`. [Margin](lean/LatticeFiltration/Sieve/Margin.lean) proves `exact_margin`, `integral_test` and `relative_bands`. [RankOrder](lean/LatticeFiltration/Sieve/RankOrder.lean) proves `compareStages` and `ratio_eq_iff` under transition hypotheses. [Correction](lean/LatticeFiltration/Sieve/Correction.lean) proves `sharp` for exact symbols. | The paper supplies the ordered survivor lists and the real weights, extends the comparison through full pruning, combines relative error with erasures and substitutions, and proves sharpness at the tolerance boundary. |
+| **1. Recovering the pruning stage** | [Decode](lean/LatticeFiltration/Sieve/Decode.lean) proves `first_failure`, `test`, `Sieve.Prune.Decode.correct`, `identifiable_scaled`, `realizable` and `first_two`. The finite decoder assumes `Prefix` as detailed below. | The paper derives the exact limiting weights, orders them, handles full pruning, proves the sharp ratio prefix length and applies unique factorization. [Decoder tests](tests/test_decode.py) reconstruct the integers through 257 at stages 0 through 53. |
+| **1A. Errors and erasures** | [Stages](lean/LatticeFiltration/Sieve/Stages.lean) proves `marker`. [Margin](lean/LatticeFiltration/Sieve/Margin.lean) proves `exact_margin`, `integral_test` and `relative_bands`. [RankOrder](lean/LatticeFiltration/Sieve/RankOrder.lean) proves `compareStages` and `ratio_eq_iff` under transition hypotheses. [Correction](lean/LatticeFiltration/Sieve/Correction.lean) proves `SieveRank.sharp` for exact symbols. | The paper supplies the ordered survivor lists and the real weights, extends the comparison through full pruning, combines relative error with erasures and substitutions, and proves sharpness at the tolerance boundary. |
 | **1B. Independent samples in the limit** | [Occupancy](lean/LatticeFiltration/Sieve/Occupancy.lean) proves `buffer`, `sandwich`, `normalized` and `strict_transfer` for finite data under explicit hypotheses. | The proof of the rate in Appendix E is analytic. It includes concavity, the variance estimate, prime counts, decoding, confidence amplification and the lower bound with labels. The verifier checks finite examples of the count statistic. |
-| **Appendix F. Finite graph** | No formal probability claim. | The paper proves concentration for sorted counts and the decision guarantee. The verifier checks the 1,000-vertex constants by exact arithmetic. [Additional tests](tests/test_recovery.py) cover the numerical example and a tied rank. |
+| **Appendix F. Finite graph** | [FiniteInputs](lean/LatticeFiltration/Sieve/FiniteInputs.lean) checks `rank_inputs`, `squared_norm` and `taylor_certificate` for fixed integer inputs. The connection to the fourth rank and the probability bound are written proofs. | The paper proves concentration for sorted counts and the decision guarantee. The verifier checks the 1,000-vertex constants by exact arithmetic. [Additional tests](tests/test_recovery.py) cover the numerical example and a tied rank. |
 | **2. Degree power sums across stages** | [Stages](lean/LatticeFiltration/Sieve/Stages.lean) proves `cofactor`, `outgoing`, `sieve_at_every_stage`, `uncut`, `moment_chain` and `final_edges`. [Walk](lean/LatticeFiltration/Sieve/Walk.lean) proves `stage_law`. | The finite moments are nonincreasing at integer exponents. The paper derives the real-power formula, strict decrease of limiting values, Euler product and convergence when the number of processed primes grows with the graph. |
 | **3. Endpoint and scaling near one** | The finite row identities used to obtain the series are checked as in Theorem 2. | Analytic proof in the paper. Mertens’ estimates, the tail integral, the entropy conclusion and the simultaneous limit lie outside the Lean development. The verifier checks selected values at exponent two. |
 | **4. Minimum number of products** | [Packing](lean/LatticeFiltration/Sieve/Packing.lean) proves `lower_frame`. [Equation](lean/LatticeFiltration/Sieve/Equation.lean) proves `framed_realized`, `frame_ports`, `costs` and `optimize_frame`. | The lower bound uses the positive expression language and a supplied prime ℓ with √N < ℓ ≤ N. The paper supplies this prime by Bertrand’s postulate or direct inspection for small N. The cost counts binary products with free groups and sums. |
 | **5. Majorization and attainable moments** | [Loads](lean/LatticeFiltration/Sieve/Loads.lean) proves `majorization` given an admissible assignment and an ordered pairing of prime lists whose first list is an initial prime segment. [Collision](lean/LatticeFiltration/Sieve/Collision.lean) proves `power_sum` for descending lists under prefix domination and integer exponents. | The paper constructs the comparisons of sorted prime degrees, uses convexity at real exponents and proves the density-zero fallback and continuum construction. |
-| **6. Attainable prime degree limits** | [Loads](lean/LatticeFiltration/Sieve/Loads.lean) proves `assigned_le_covered`. [Capacity](lean/LatticeFiltration/Sieve/Capacity.lean) proves `hall_rows` and `block_slack`. | The paper supplies the residue counts, invokes Hall’s theorem and constructs one deterministic assignment for all cutoffs, with parent p satisfying p² ≤ n at each composite n. The passage to densities and the diagonal subsequence argument are in prose. |
-| **7. Minimum distance at one million labels** | [Collision](lean/LatticeFiltration/Sieve/Collision.lean) proves `cap_moment`, `low_certificate` and `high_certificate` under the hypotheses below. | The paper selects the two events, verifies the application to competing assignments and proves optimality. The verifier checks both candidates, active-prime signs and outward-rounded distances. |
+| **6. Attainable prime degree limits** | [Loads](lean/LatticeFiltration/Sieve/Loads.lean) proves `assigned_le_covered`. [Capacity](lean/LatticeFiltration/Sieve/Capacity.lean) proves `Sieve.Prune.hall_rows` and `Sieve.Prune.block_slack`. | The paper supplies the residue counts, invokes Hall’s theorem and constructs one deterministic assignment for all cutoffs, with parent p satisfying p² ≤ n at each composite n. The passage to densities and the diagonal subsequence argument are in prose. |
+| **7. Minimum distance at one million labels** | [Collision](lean/LatticeFiltration/Sieve/Collision.lean) proves `cap_moment`, `Sieve.Prune.low_certificate` and `Sieve.Prune.high_certificate` under the hypotheses below. | The paper selects the two events, verifies the application to competing assignments and proves optimality. The verifier checks both candidates, active-prime signs and outward-rounded distances. |
 | **8. Limiting minimum distance** | The finite moment comparison in Theorem 7 is available in Lean. | The paper proves the limiting lower bound, uniqueness of the crossing, attainment and convergence of the optimizing degree fraction. The verifier bounds the omitted prime tail and brackets the crossing by bisection. |
 
 ## Hypotheses behind the finite proofs
@@ -35,7 +66,7 @@ In `Sieve.Prune.Decode.Prefix p q R ws ps`, the list `ps` names the proposed pro
 - Each processed prime r consumes a weight a satisfying R = a r. The rest of the prefix satisfies the hypothesis at mass R − a.
 - At the boundary, R > 0 and the next two weights a and b satisfy R = a p = b q for primes p < q. Later entries are unrestricted.
 
-Only the mass and the weights are inputs to `decode`. The theorem `correct` returns the proposed list and the two boundary primes. The theorem `identifiable_scaled` permits different denominators after cross multiplication. The theorem `realizable` constructs a scaled prefix with the required algebraic relations. Separately, `first_two` assumes that p and q are the first two primes above the cutoff and that q < 2p.
+Only the mass and the weights are inputs to `decode`. The theorem `Sieve.Prune.Decode.correct` returns the proposed list and the two boundary primes. The theorem `identifiable_scaled` permits different denominators after cross multiplication. The theorem `realizable` constructs a scaled prefix with the required algebraic relations. Separately, `first_two` assumes that p and q are the first two primes above the cutoff and that q < 2p.
 
 The paper shows why the graph supplies these hypotheses. Its lower bound of r + 2 counts **only an initial segment of the ordered non-hub ratios**. The first r + 1 ratios coincide with those of every later stage. Absolute hub probabilities already distinguish the stages by Theorem 2. The ordered-family promise is essential for interpreting the output as the arithmetic stage.
 
@@ -43,15 +74,21 @@ The paper compares moving only 12 and moving only 18 from parent 2 to parent 3. 
 
 ### Theorems 1A and 1B — where the written proofs enter
 
-The transition in RankOrder uses weights after common rescaling and a strictly increasing map of surviving indices which skips the first index. Section 4 derives these hypotheses by deleting multiples of the next prime. Correction characterizes ambiguous reports for exact surviving symbols in a fixed prefix, with the positions of erasures visible. Margin checks integer inequalities after denominators have been cleared. These results address a list with fixed rank slots.
+`SieveRank.sharp` assumes finite r<t, k≠0 and `SieveRank.Transition` for every adjacent stage from r up to t. At width L the previous slots agree. On the old tail, weights are W/n(j) with W>0 and nondecreasing n starting at p>1. The new tail starts W/p and continues W(p−1)/(p n(σ(j))) for a strictly increasing σ with σ(0)>0. These equations hold after common integer scaling. Section 4 derives these hypotheses by deleting multiples of the next prime. Correction characterizes ambiguous reports for exact surviving symbols in a fixed prefix, with the positions of erasures visible. Margin checks integer inequalities after denominators have been cleared. These results address a list with fixed rank slots.
 
-For independent samples the observer only needs to recognize repeats within each batch. The finite inequalities in Occupancy take scaled mass bounds, signs and slope comparisons as hypotheses. Appendix E derives the slope inequalities from the concavity of the presence probability, deals with a countable alphabet and proves the matching sample bounds. Neither the order of growth nor the finite sampling guarantee is a Lean theorem.
+For independent samples the observer only needs to recognize repeats within each batch. `Sieve.Prune.Occupancy.strict_transfer` compares finite lists with equal positive total transferred mass. The gain and loss comparisons require separated slope bounds. This is a finite analogue. Appendix E derives the slope inequalities from the concavity of the presence probability, deals with a countable alphabet and proves the matching sample bounds. Neither the order of growth nor the finite sampling guarantee is a Lean theorem.
+
+### Appendix F and its integer checks
+
+F.2 gives the top four degrees at each relevant stage. For unlisted vertices below 100 the row bounds are 216, 87 and 63, respectively. For larger vertices they are 70, 65 and 63. The fourth vertex changes from 4 to 5. Once 3 has acted, 5 keeps degree 67. The independent graph test constructs the full graph and processes the eleven primes through 31.
+
+In F.3 the full degree sum of squares is 1,639,093 + 30,574 + 50,807 = 1,720,474. The test computes each part. Lean evaluates the full sum by grouping divisor pairs through 31. The polynomial check uses U=285318000 and V=27527584. Multiplication by 67²·17!·V¹⁷ clears the inequality between the Taylor sum and 80D/67². The Lean proof uses only integer arithmetic. F.1 supplies the statistical implication.
 
 ### Theorem 6 — from requests to assignments
 
-A repeated prime in the list of slots represents another request. In `hall_rows`, the inequalities for every sublist of slots are equivalent to checking the full request multiplicities of each collection of rows against the number of covered entries in the block. The application uses distinct integer targets.
+A repeated prime in the list of slots represents another request. In `Sieve.Prune.hall_rows`, the inequalities for every sublist of slots are equivalent to checking the full request multiplicities of each collection of rows against the number of covered entries in the block. The application uses distinct integer targets.
 
-In `block_slack`, write P for the positive period, E for the expected covered count multiplied by P, D for the requested count and O for the observed count. The lemma assumes (k + 1)DP ≤ kE, E ≤ OP + P² and (k + 1)P² ≤ E. It concludes D ≤ O. The period estimate and the block length in the paper supply these bounds.
+In `Sieve.Prune.block_slack`, write P for the positive period, E for the expected covered count multiplied by P, D for the requested count and O for the observed count. The lemma assumes (k + 1)DP ≤ kE, E ≤ OP + P² and (k + 1)P² ≤ E. It concludes D ≤ O. The period estimate and the block length in the paper supply these bounds.
 
 The verifier’s `check_capacity` independently enumerates the attainable partial assignments on [25, 36) for rows 2, 3 and 5. Their 84 quota vectors agree with those passing the seven nonempty row tests among all 1,728 candidates. This finite example illustrates the row criterion. The proof for all blocks uses Hall’s theorem.
 
@@ -59,8 +96,8 @@ The verifier’s `check_capacity` independently enumerates the attainable partia
 
 Let u and v be the descending prime degree lists for a competitor and the least-prime rule. Lean assumes that each prefix sum of u is bounded by the corresponding prefix sum of v. Write v(m) for v with its first two entries replaced by m and v₁ + v₂ − m. Both certificates require v₁ + v₂ ≤ 2m. They use a common fixed contribution F, integer exponent k and the size identity F + ∑ v(m)ᵢᵏ = A + B for the candidate event numerator A and complement B. Write A′ for the competitor’s event numerator.
 
-- `low_certificate` assumes u₁ ≤ m ≤ v₁ and A ≤ A′.
-- `high_certificate` assumes at least two rows, m ≤ u₁ and A + u₁ᵏ ≤ A′ + mᵏ.
+- `Sieve.Prune.low_certificate` assumes u₁ ≤ m ≤ v₁ and A ≤ A′.
+- `Sieve.Prune.high_certificate` assumes at least two rows, m ≤ u₁ and A + u₁ᵏ ≤ A′ + mᵏ.
 
 Both prove A(F + ∑ uᵢᵏ) ≤ A′(A + B). For positive denominators the competitor therefore gives the chosen event at least the candidate’s probability. At k = 2 the candidate’s event must also realize its total variation distance. That step uses the signs of the probability excesses.
 
@@ -98,6 +135,6 @@ python3 -I -S -B verify_sieve_family.py
 
 Compare the last command’s output with [expected-output.txt](expected-output.txt). The stage index r in the paper counts processed primes. In Lean, `RowAt` uses their last prime value t, with t = 0 at the initial stage.
 
-The version 1 manuscript cited [03133af](https://github.com/kummahiih/prime-sieve-functions/tree/03133af32d8eda1e4053cd66fda8486a35d226ea). The journal reported a replay of [4bc6754](https://github.com/kummahiih/prime-sieve-functions/tree/4bc675451c183bc357579c506cbfe80c48798ca8). The [comparison](https://github.com/kummahiih/prime-sieve-functions/compare/03133af32d8eda1e4053cd66fda8486a35d226ea...4bc675451c183bc357579c506cbfe80c48798ca8) changes only `README.md`, `CLAIM_MAP.md`, `paper/sieve-family.tex` and `paper/sieve-family.pdf`. The Lean sources, Python verifier, tests and expected output were identical at those two revisions. Version 2 adds the candidate sign and distance certificates, an all-cutoff schedule, finite Lean proofs for that schedule and additional tests. [EVIDENCE.sha256](EVIDENCE.sha256) identifies the files used for verification independently of the typeset article.
+The version 1 manuscript cited [03133af](https://github.com/kummahiih/prime-sieve-functions/tree/03133af32d8eda1e4053cd66fda8486a35d226ea). The journal reported a replay of [4bc6754](https://github.com/kummahiih/prime-sieve-functions/tree/4bc675451c183bc357579c506cbfe80c48798ca8). The [comparison](https://github.com/kummahiih/prime-sieve-functions/compare/03133af32d8eda1e4053cd66fda8486a35d226ea...4bc675451c183bc357579c506cbfe80c48798ca8) changes only `README.md`, `CLAIM_MAP.md`, `paper/sieve-family.tex` and `paper/sieve-family.pdf`. The Lean sources, Python verifier, tests and expected output were identical at those two revisions. Version 2 adds the candidate sign and distance certificates, an all-cutoff schedule, finite Lean proofs for that schedule and additional tests. [EVIDENCE.sha256](EVIDENCE.sha256) identifies the files used for verification alongside the typeset article.
 
-This revision is based on the [published version 2 sources](https://github.com/kummahiih/prime-sieve-functions/tree/4d5c338f062a47a7be0fe90bbe75b97e09a0a480). The additional checks in version 3 require a new replay. The evidence manifest identifies the exact verification inputs.
+The [published v3 inputs](https://github.com/kummahiih/prime-sieve-functions/tree/99f171f802abaf054b9f870d349d0d259cf5821d) supply the baseline. This revision adds the integer checks for Appendix F, three independent Python tests, a manuscript claim graph and source notes. To recheck the catalogue after the kernel replay, run `python3 -I -S -B evidence/declaration_index.py` and then `python3 -I -S -B evidence/check_index.py`.

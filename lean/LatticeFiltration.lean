@@ -1,3 +1,4 @@
+import LatticeFiltration.Sieve.FiniteInputs
 import LatticeFiltration.Sieve.Occupancy
 import LatticeFiltration.Sieve.Correction
 import LatticeFiltration.Sieve.Margin
