@@ -3,6 +3,7 @@ import LatticeFiltration.Sieve.Capacity
 import LatticeFiltration.Sieve.Zeta
 import LatticeFiltration.Sieve.Walk
 import LatticeFiltration.Sieve.Decode
+import LatticeFiltration.Sieve.Schedule
 
 /-! Finite graph, sieve, and walker results for
-*The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning*. -/
+*Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements*. -/

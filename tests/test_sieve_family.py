@@ -72,6 +72,53 @@ def group(labels):
 
 
 class FamilyTests(unittest.TestCase):
+    def test_distinct_parents_same_labelled_degrees(self):
+        for n in range(18, 121):
+            baseline = by_target(n, n)
+
+            def reassign(targets):
+                modified = set(baseline)
+                for target in targets:
+                    self.assertLessEqual(9, target)
+                    self.assertEqual(target % 6, 0)
+                    modified.remove((2, target))
+                    modified.add((3, target))
+                return modified
+
+            first, second = reassign([12]), reassign([18])
+            self.assertNotEqual(first, second)
+            self.assertEqual(degrees(n, first), degrees(n, second))
+            a = reassign(range(12, n+1, 12))
+            b = reassign(range(18, n+1, 12))
+            self.assertNotEqual(a, b)
+            self.assertLessEqual(max(abs(i-j) for i, j in zip(degrees(n, a), degrees(n, b))), 1)
+
+
+    def test_candidate_sign_margins(self):
+        # Verify the witness rows against rational arithmetic at both
+        # ends of the interval for q. The replay scans all 168 active rows.
+        for m, z in ((435914, 1250291846552), (435915, 1250292256876)):
+            d = {1: 999999, 2: m, 3: 666667-m, 5: 66667}
+            primes = (2, 3, 5)
+            positive = m == 435915
+            hub, two, rest, margin = sieve.candidate_signs(d, z, primes, positive)
+            for q in (sieve.LO, sieve.HI):
+                r = {x: (x*d[x])**2 - Fraction(q*z, sieve.Q) for x in d}
+                self.assertGreater(r[1], 0)
+                self.assertEqual(r[2] > 0, positive)
+                self.assertTrue(r[5] < r[3] < 0)
+                self.assertLess(abs(r[2]), abs(r[3]))
+                for interval, exact in ((hub, r[1]), (two, r[2]), (rest, r[3]),
+                                        (margin, min(abs(r[p]) for p in primes))):
+                    lo, hi = interval
+                    self.assertTrue(lo <= exact <= hi)
+                    self.assertEqual(hi-lo, 1)
+            with self.assertRaises(ArithmeticError):
+                sieve.candidate_signs(d, z, primes, not positive)
+            d[5] = 200000
+            with self.assertRaises(ArithmeticError):
+                sieve.candidate_signs(d, z, primes, positive)
+
     def test_mean_number_of_common_divisors(self):
         for n in range(1, 13):
             labels = range(1, n+1)

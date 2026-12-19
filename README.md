@@ -1,12 +1,16 @@
-# The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning
+# Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements
 
-**Pauli Rikula** · 18 December 2026
+**Pauli Rikula** · certXiv 2612.00128 · Version 2 manuscript · 19 December 2026
 
-[Read the paper](paper/sieve-family.pdf) · [LaTeX](paper/sieve-family.tex) · [References](paper/references.bib) · [Proof and evidence map](CLAIM_MAP.md) · [Expected output](expected-output.txt)
+[Read the paper](paper/sieve-family.pdf) · [LaTeX](paper/sieve-family.tex) · [References](paper/references.bib) · [Proof and evidence map](CLAIM_MAP.md) · [Certificate](expected-output.txt)
 
-**Theorem 1** reconstructs the Riemann zeta series at every stage of pruning the divisibility graph in increasing prime order. For a known number of independent stationary walkers (at least two), one exact limiting distribution of agreement locations suffices. The vertex labels and the number of primes processed can both be hidden.
+For the known ordered pruning family, can we recover how many primes have acted from the ranked locations where independent stationary walkers agree? **Theorem 1** identifies the stage from the exact limiting law, with known walker count $k\ge2$ and the labels hidden. The answer depends on what is observed.
 
-The rule recovers the set $D$ of processed primes and the set $U$ of positive integers with no prime divisor in $D$. Every positive integer factors uniquely into an element of $U$ and powers of primes in $D$. This gives the invariant in equation (1).
+- With **only an initial segment of ranked non-hub probabilities divided by the hub probability**, a finite stage $r$ requires exactly $r+2$ entries. No finite prefix certifies full pruning.
+- The **absolute hub probability** alone distinguishes stages by strict monotonicity (Theorem 2).
+- Outside this family even the labelled degrees can coincide for different edge assignments. Change only the parent of 12 from 2 to 3 in one graph and only that of 18 in another. Every labelled degree agrees for every cutoff at least 18.
+
+These conclusions assume exact limiting observations. They give no error guarantee for finite samples. The decoder recovers the processed primes $D$ and the integers $U$ divisible by none of them. Unique factorization then gives the classical identity
 
 ```math
 \mathcal I(s)=\left(\sum_{n\in U}n^{-s}\right)\prod_{p\in D}(1-p^{-s})^{-1}=\zeta(s),\qquad s\gt1.
@@ -28,7 +32,7 @@ After 2 and 3 have acted, the weights begin with $1/2,1/6,1/15,1/21$. Start with
 
 At the first failed test, keep the current weight. Dividing $R$ by each remaining weight gives $5,7,11,13,17,19,23,25,\ldots$. Adjoin 1 to obtain $U$. For example, the reconstruction produces 300 exactly once as $25\cdot 2^2\cdot 3$.
 
-Sections 1–3 state and prove Theorem 1 for any known number of walkers $k\ge 2$. Section 4 shows that exactly $r+2$ initial non-hub ratios are needed to identify a finite stage $r$. No finite prefix of ratios certifies full pruning. The section also recovers the weights from all integer moments and shows how a different assignment of composites can defeat the rule.
+Sections 1–4 state and prove Theorem 1 for any known number of walkers $k\ge 2$. Section 4 shows that exactly $r+2$ initial non-hub ratios are needed to identify a finite stage $r$. No finite prefix of ratios certifies full pruning. It also shows how two distinct parent assignments can give identical labelled degrees.
 
 [Decode.lean](lean/LatticeFiltration/Sieve/Decode.lean) checks the finite recovery rule. [Independent tests](tests/test_decode.py) reconstruct the integers through 257 at 54 stages.
 
@@ -51,7 +55,7 @@ Here are five results from **the same experiment** on 15 labels. Each edge rule 
 | Use least prime divisors except for 6, assigned to 3 | 284 | 284/196 | 284/225 |
 | Join $x$ to larger $y$ when $x^2\mid y$ | 240 | 240/196 | 240/225 |
 
-For real $s\gt1$ use the same sum with exponent $s$. Section 16 proves that the exact integer values for $k=2,3,\ldots$ determine this extension within the class of power sums. Section 2 proves that for retained divisibility edges, if each relative degree tends to a limit $w_x$, the limiting function is
+For real $s\gt1$ use the same sum with exponent $s$. Appendix C proves that the exact integer values for $k=2,3,\ldots$ determine this extension within the class of power sums. Section 2 proves that for retained divisibility edges, if each relative degree tends to a limit $w_x$, the limiting function is
 
 ```math
 F_G(s)=\lim_{N\to\infty}H_{G,N}(s)=\sum_{x\ge1}w_x^s.
@@ -61,7 +65,7 @@ F_G(s)=\lim_{N\to\infty}H_{G,N}(s)=\sum_{x\ge1}w_x^s.
 
 **Full divisibility (Section 5).** Each label $x$ connects to $\lfloor N/x\rfloor-1$ larger multiples and $\tau(x)-1$ smaller divisors. Its relative degree tends to $1/x$. The resulting sum is $\zeta(s)$. At integer $k\ge2$ this is also the limiting expected number of common divisors of $k$ independent uniform integers. The square rule in the table gives $\zeta(2s)$ by the same count, although it misses composites such as 6.
 
-**Intermediate graphs (Sections 6–7).** Process the primes in order. At each composite, the first processed prime that divides it keeps its edge and removes the other non-hub edges into that target. Let $W_r$ be the fraction of integers avoiding the first $r$ primes and let $b_i$ be the fraction first claimed by prime $p_i$.
+**Intermediate graphs (Section 6 and Appendix A).** Process the primes in order. At each composite, the first processed prime that divides it keeps its edge and removes the other non-hub edges into that target. Let $W_r$ be the fraction of integers avoiding the first $r$ primes and let $b_i$ be the fraction first claimed by prime $p_i$.
 
 ```math
 W_0=1,\qquad W_r=\prod_{i\le r}(1-1/p_i),\qquad b_i=W_{i-1}/p_i.
@@ -88,11 +92,17 @@ F_\infty(s)=1+\sum_{i\ge1} b_i^s
 \left(\frac1{15}\right)^s+\left(\frac4{105}\right)^s+\cdots .
 ```
 
-For $k$ independent uniform integers from 2 through $N$, the limiting probability that they share a least prime divisor is **exactly** $F_\infty(k)-1$. For two integers this is about **28.48%**. Among two-walker agreements, the fraction at the hub tends to **77.83%** on this graph and **60.79%** on the full graph. Sections 8–9 give the expanded series, the conditional label probabilities and the exact finite correction.
+For $k$ independent uniform integers from 2 through $N$, the limiting probability that they share a least prime divisor is **exactly** $F_\infty(k)-1$. For two integers this is about **28.48%**. Among two-walker agreements, the fraction at the hub tends to **77.83%** on this graph and **60.79%** on the full graph. Sections 7–8 give the expanded series, the conditional label probabilities and the exact finite correction.
 
-**Other minimum graphs.** Assign each composite to one prime divisor at most $\sqrt N$. If the prime degree fractions converge to $a_p$, the same experiment gives $1+\sum_p a_p^s$. Sections 11–13 construct a continuum of functions at the same minimum cost and characterize which weights are possible. Changing the parent of 6 alone affects the finite experiment. Changing a positive fraction of assignments can change the limiting function.
+**Other minimum graphs.** Assign each composite to one prime divisor at most $\sqrt N$. If the prime degree fractions converge to $a_p$, the same experiment gives $1+\sum_p a_p^s$. Sections 10–12 construct a continuum of functions at the same minimum cost and characterize which weights are possible. Changing the parent of 6 alone affects the finite experiment. Changing a positive fraction of assignments can change the limiting function.
 
-Section 10 examines the behavior at $s=1$. Sections 14–15 find the closest two-walker distribution to the full zeta law in the stated class. Section 16 constructs graphs realizing general power sums. Sections 17–18 explain the scope of the checks and the relation to previous work.
+## Other results in the paper
+
+- **Theorem 3, Section 9.** At full pruning $F_\infty(1)=2$. In the simultaneous limit with fixed $\lambda>0$, $F_r(1+\lambda W_r^2)\to2+1/\lambda$.
+- **Theorem 6, Section 12.** The finite capacity inequalities have direct antecedents in [Artstein](https://doi.org/10.1007/BF02762891) and [Alaei et al.](https://doi.org/10.1287/moor.2018.0958). The paper constructs one deterministic assignment for all cutoffs attaining the specified limiting prime degree fractions, with parent $p$ satisfying $p^2\le n$ at each composite $n$.
+- **Theorems 7–8, Sections 13–15.** At a fixed cutoff $N$ we allow $p^2\le N$. For $N=10^6$ the optimal two-walker law in that class transfers 64,085 multiples of six from 2 to 3. Section 15 records the two candidate denominators, active-prime sign margins and distance intervals. A single assignment satisfying the stronger square restriction attains both the finite optimum at this cutoff and the limiting optimum.
+
+Section 16 separates the finite Lean statements, their hypotheses, the numerical checks and the written proofs. Section 17 compares the results with earlier work. Appendices A–D cover the lattice, expression cost, moment reconstruction and additional checks.
 
 ## Reproduce the results
 
@@ -105,7 +115,7 @@ python3 -I -S -B -m unittest discover -s tests -v
 
 The verifier fails on an incorrect sign, a wrong coefficient or an interval too wide to certify a printed rounding. The [independent tests](tests/test_sieve_family.py) enumerate small graphs, simultaneous walker steps, common neighbors and common divisors. They also test reconstruction of the value at $s=3/2$ from integer powers. The [workflow](.github/workflows/verify.yml) runs both commands on Python 3.10 and 3.12 and compares every line of the replay against [expected-output.txt](expected-output.txt).
 
-For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 17 modules in the kernel.
+For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The following command builds the project and replays all 18 modules in the kernel.
 
 ```bash
 bash check-lean.sh
@@ -121,7 +131,13 @@ pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 pdflatex -interaction=nonstopmode -halt-on-error sieve-family.tex
 ```
 
-The source embeds its bibliography and plot. The numerical and proof files cited on page 17 are pinned at [03133af](https://github.com/kummahiih/prime-sieve-functions/tree/03133af32d8eda1e4053cd66fda8486a35d226ea).
+The source embeds its bibliography and plot. The [evidence manifest](EVIDENCE.sha256) covers all 18 Lean sources, Lake configuration, the replay commands, Python sources and expected output. Run the following from the repository root to verify the inputs.
+
+```sh
+sha256sum -c EVIDENCE.sha256
+```
+
+The [version 1 comparison](https://github.com/kummahiih/prime-sieve-functions/compare/03133af32d8eda1e4053cd66fda8486a35d226ea...4bc675451c183bc357579c506cbfe80c48798ca8) shows identical Lean and Python sources at the manuscript and replay revisions. The [version 1 article files](https://github.com/kummahiih/prime-sieve-functions/tree/4bc675451c183bc357579c506cbfe80c48798ca8/paper) remain available. Version 2 adds [Schedule.lean](lean/LatticeFiltration/Sieve/Schedule.lean) and extends the numerical certificate.
 
 ## Provenance
 

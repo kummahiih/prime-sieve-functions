@@ -1,4 +1,5 @@
-"""Reproduce the finite tables in The Riemann Zeta Function as an Invariant of Ordered Prime Sieve Pruning.
+"""Reproduce the finite tables in Reconstructing Ordered Prime Sieves from
+Stationary Random-Walk Agreements.
 
 Run with Python 3.12, standard library only. No other project files, network,
 floating-point arithmetic or random choices are needed. Fractions handle short
@@ -304,13 +305,36 @@ def stages(primes):
             report(f"F_{r}(2)", lo // 1, ceil(hi, 1), printed)
 
 
-def tv(label, d, total, printed, active=(), positive=()):
+def candidate_signs(d, z, active, two_positive):
+    """Enclose R_x = (x d_x)^2 - q Z in outward-rounded integer units.
+
+    P(x) - q/x^2 = R_x / (x^2 Z). Report the smallest absolute residual
+    on the active primes and the largest signed residual among p >= 3.
+    """
+    def residual(x):
+        square = (x*d[x])**2
+        return square - ceil(HI*z, Q), square - LO*z//Q
+
+    hub = residual(1)
+    check(hub[0] > 0, "positive hub excess")
+    bounds = {p: residual(p) for p in active}
+    for p, (lower, upper) in bounds.items():
+        check(lower > 0 if p == 2 and two_positive else upper < 0,
+              f"candidate residual sign at {p}")
+    # All bounds have the same shift -qZ. Check the separation as well
+    # as the signs, so the two reported extrema have explicit witnesses.
+    other = max(p*d[p] for p in active if p >= 3)
+    check(other == 3*d[3], "largest residual among active primes above two")
+    two = bounds[2]
+    margin = tuple(sorted(map(abs, two)))
+    check(margin[1] < -bounds[3][1], "smallest absolute active residual at two")
+    return hub, two, bounds[3], margin
+
+
+def tv(label, d, total, printed):
     """Sum only positive excesses. The target tail has no positive excess."""
     z = sum(x*x for x in d)
     check(z == total, f"{label} sum of squares")
-    for p in active:
-        a = Q * d[p]**2 * p**2
-        check(a > HI*z if p in positive else a < LO*z, f"{label} sign at {p}")
     lo = hi = 0
     for i in range(1, len(d)):
         a = Q * d[i]**2
@@ -359,6 +383,17 @@ def limits(primes, n):
     xl = crossing(lo, LO)[0]
     xh = crossing(hi, HI)[1]
     report("Limiting row 2", xl, xh, "0.435913915")
+    # beta = 6*(1/2 - x_*). The first multiple of 6 stays with 2.
+    # The cumulative transfer count through n is floor(beta*floor(n/6)).
+    beta_lo, beta_hi = 3*Q - 6*xh, 3*Q - 6*xl
+    check(0 < beta_lo <= beta_hi < Q, "valid transfer fraction")
+    count = n // 6
+    lower, upper = count*beta_lo, count*beta_hi
+    check(64085*Q < lower <= upper < 64086*Q, "all-cutoff transfer at one million")
+    scale = 10**5
+    left, right = lower*scale // Q, ceil(upper*scale, Q)
+    print(f"{count}*beta in [{left//scale}.{left%scale:05d}, "
+          f"{right//scale}.{right%scale:05d}], floor 64085")
     report("Limiting minimum", LO*Q**2 // (4*xh*xh) - HI,
            ceil(HI*Q**2, 4*xl*xl) - LO, "0.19188883")
 
@@ -379,6 +414,10 @@ def main():
     stages(primes)
     tv("Full or original waits", full, 1645447662100, "0.000307416841")
     tv("Least prime", thin, 1284801773036, "0.213003194672")
+    print(f"q = 6/pi^2 in [{LO}, {HI}] / {Q}")
+    print(f"R(x) = (x*d[x])^2 - q*Z, active primes checked per candidate {len(active)}")
+    fixed = sum(x*x for x in thin) - thin[2]**2 - thin[3]**2
+    print("Fixed squared-degree contribution outside 2 and 3", fixed)
     candidates = []
     for m, z, printed in ((435914, 1250291846552, "0.191885504205"),
                           (435915, 1250292256876, "0.191885441815")):
@@ -389,8 +428,14 @@ def main():
         v[2] -= change
         v[3] += change
         check(all(v[p] >= v[q] for p, q in zip(primes, primes[1:])), "sorted candidate")
-        candidates.append(tv(f"Move {change}", v, z, printed, active,
-                             (2,) if m == 435915 else ()))
+        check(z == fixed + m*m + (666667-m)**2, "capped denominator")
+        hub, two, rest, margin = candidate_signs(v, z, active, m == 435915)
+        print(f"Move {change} d[2]={m} d[3]={v[3]} Z={z}")
+        print(f"  R(1) in {list(hub)}, R(2) in {list(two)}")
+        print(f"  max R(p) over active p>=3 at 3 in {list(rest)}")
+        print(f"  min |R(p)| over active primes at 2 in {list(margin)}")
+        interval = tv(f"Move {change}", v, z, printed)
+        candidates.append(interval)
     check(n // 3 < 435915 and candidates[1][1] < candidates[0][0], "strict winner")
     report("Exact reciprocal waits", Q - sum(ceil(HI, i*i) for i in range(1, n + 1)),
            Q - sum(LO // (i*i) for i in range(1, n + 1)), "0.000000607927")
