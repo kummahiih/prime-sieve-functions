@@ -98,6 +98,13 @@ a separate operation performed by check-lean.sh.
 #check Sieve.Prune.Batch.deviation
 #check Sieve.Prune.Batch.risk
 
+#print SieveRank.Family.Split
+#print SieveRank.Family.Identifies
+#print SieveRank.Family.cutoff
+#check SieveRank.Family.threshold
+#check SieveRank.Family.no_finite_endpoint
+#check SieveRank.Family.contraction
+
 #print axioms Sieve.Prune.Walk.at_label
 #print axioms Sieve.Prune.Walk.agreement
 #print axioms Sieve.Prune.Walk.hub_law
@@ -158,3 +165,6 @@ a separate operation performed by check-lean.sh.
 #print axioms Sieve.Prune.Batch.nearest
 #print axioms Sieve.Prune.Batch.deviation
 #print axioms Sieve.Prune.Batch.risk
+#print axioms SieveRank.Family.threshold
+#print axioms SieveRank.Family.no_finite_endpoint
+#print axioms SieveRank.Family.contraction
