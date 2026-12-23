@@ -85,6 +85,19 @@ a separate operation performed by check-lean.sh.
 #check Sieve.FiniteInputs.squared_norm
 #check Sieve.FiniteInputs.taylor_certificate
 
+
+#print SieveRank.Prefix.Common
+#print SieveRank.Prefix.Band
+#print Sieve.Prune.Batch.LocalGap
+#check SieveRank.Prefix.splice
+#check SieveRank.Prefix.sharp_bands
+#check SieveRank.Prefix.relative_sharp
+#check SieveRank.Prefix.relative_boundary
+#check Sieve.Prune.Batch.miss_pair
+#check Sieve.Prune.Batch.nearest
+#check Sieve.Prune.Batch.deviation
+#check Sieve.Prune.Batch.risk
+
 #print axioms Sieve.Prune.Walk.at_label
 #print axioms Sieve.Prune.Walk.agreement
 #print axioms Sieve.Prune.Walk.hub_law
@@ -137,3 +150,11 @@ a separate operation performed by check-lean.sh.
 #print axioms Sieve.FiniteInputs.rank_inputs
 #print axioms Sieve.FiniteInputs.squared_norm
 #print axioms Sieve.FiniteInputs.taylor_certificate
+#print axioms SieveRank.Prefix.splice
+#print axioms SieveRank.Prefix.sharp_bands
+#print axioms SieveRank.Prefix.relative_sharp
+#print axioms SieveRank.Prefix.relative_boundary
+#print axioms Sieve.Prune.Batch.miss_pair
+#print axioms Sieve.Prune.Batch.nearest
+#print axioms Sieve.Prune.Batch.deviation
+#print axioms Sieve.Prune.Batch.risk
