@@ -77,7 +77,7 @@ theorem contraction {p n m W a b : Nat} (hn : 0 < n) (le : n ≤ m)
   constructor
   · apply Nat.pow_le_pow_left
     apply Nat.le_of_mul_le_mul_right _ hn
-    exact (Nat.mul_le_mul_left (p*b) le).trans (Nat.le_of_eq eq)
+    exact Nat.le_trans (Nat.mul_le_mul_left (p*b) le) (Nat.le_of_eq eq)
   · intro h
     rw [← h] at eq
     rw [Nat.eq_of_mul_eq_mul_right hn eq]
