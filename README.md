@@ -1,8 +1,12 @@
 # Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements
 
-**Pauli Rikula** · certXiv 2612.00128 · v4 · 19 December 2026
+**Pauli Rikula** · certXiv 2612.00128 · v4 revision · 23 December 2026
 
 [Read the paper](paper/sieve-family.pdf) · [LaTeX](paper/sieve-family.tex) · [References](paper/references.bib) · [Proof and evidence map](CLAIM_MAP.md) · [Certificate](expected-output.txt)
+
+**Lean 4.34.0** · [Kernel replay](https://github.com/kummahiih/prime-sieve-functions/actions/runs/51405309727/job/158835059644) · [Theorem statements](evidence/declarations.json)
+
+The TCB-0 target covers the named Lean results. The [published v3 record](https://certxiv.org/abs/certxiv:2612.00128v3) concerns the Python replay. A journal tier for v4 requires a separate certXiv replay.
 
 This revision follows the exact decoder through noisy ranks to anonymous sampling. Sections 1–4 and Appendices E–F are on pages 1–12. The supplementary material starts on page 13 and the verification index on page 28.
 
@@ -126,9 +130,11 @@ Section 16 separates the finite Lean statements, their hypotheses, the numerical
 
 ## Evidence by edition
 
-The historical certXiv TCB-2 sandbox replay covers the v3 Python verifier. The manifest, verifier and expected output in this package are byte-identical to their v3 counterparts. The [local run](evidence/verifier-output.txt) matches that output exactly. The [24 unit tests](evidence/python-tests.txt) and [Lean replay of 23 modules](evidence/lean-replay.txt) are separate local checks. The journal maintains its own replay status for each edition.
+[Family.lean](lean/LatticeFiltration/Sieve/Family.lean) proves the conditional threshold against all alternatives, including full pruning. [Prefix.lean](lean/LatticeFiltration/Sieve/Prefix.lean) treats arbitrary admissible sets and the scaled relative tolerance. [Batch.lean](lean/LatticeFiltration/Sieve/Batch.lean) proves the nearest-mean decision rule and its weighted risk inequality. Section 16 (pp. 28–30) gives the hypotheses. Appendix E proves the limiting minimax rate in prose.
 
-The [claim file](claim-mappings.json) retains all 14 original keys and adds subsidiary statements with their assumptions. Fourteen finite claims name a single fully qualified Lean theorem each. The [index](evidence/index.json) associates every claim with a page and source line. Additional finite results are distinguished from direct declarations and logical dependencies. The [Lean catalogue](evidence/declarations.json) gives 52 signatures and seven supporting definitions, including the decoder input, transition and quota predicates. Generic graph algebra is recorded only as part of the project build.
+The historical certXiv TCB-2 sandbox replay covers the v3 Python verifier. The manifest, verifier and expected output in this package are byte-identical to their v3 counterparts. The [local run](evidence/verifier-output.txt) matches that output exactly. The [24 unit tests](evidence/python-tests.txt) and [Lean replay of 26 modules](evidence/lean-replay.txt) check complementary parts of the paper. The journal maintains its own replay status for each edition.
+
+The [claim file](claim-mappings.json) retains all 14 original keys and adds subsidiary statements with their assumptions. Of the 55 claims, 25 each name one fully qualified Lean theorem. The [index](evidence/index.json) associates every claim with a page and source line. Additional finite results are distinguished from direct declarations and logical dependencies. The [Lean catalogue](evidence/declarations.json) gives 63 theorem signatures and 13 supporting definitions, including the decoder input, transition and quota predicates. Generic graph algebra is recorded only as part of the project build.
 
 ## Reproduce the results
 
@@ -141,7 +147,7 @@ python3 -I -S -B -m unittest discover -s tests -v
 
 The verifier fails on an incorrect sign, a wrong coefficient or an interval too wide to certify a printed rounding. The [independent tests](tests/test_sieve_family.py) enumerate small graphs, simultaneous walker steps, common neighbors and common divisors. They also test reconstruction of the value at $s=3/2$ from integer powers. The [workflow](.github/workflows/verify.yml) runs both commands on Python 3.10 and 3.12 and compares every line of the replay against [expected-output.txt](expected-output.txt).
 
-For the finite proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The first command builds the project and replays all 23 modules in the kernel. The other commands regenerate the signature catalogue from Lean and validate the paper-specific mappings.
+For the formal proofs, install the version in [lean-toolchain](lean-toolchain). There are no external Lean packages. The first command builds the project and replays all 26 modules in the kernel. The other commands regenerate the signature catalogue from Lean and validate the paper-specific mappings.
 
 ```bash
 bash check-lean.sh

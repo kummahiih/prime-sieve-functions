@@ -14,15 +14,19 @@
     },
     "scope": "The historical job covers the Python verifier in v3. It does not attest to this revision, unit tests, Lean proofs or analytic arguments."
   },
-  "local_v4": {
+  "v4": {
     "python": "3.12.16",
     "unit_tests": 24,
     "lean": "4.34.0",
-    "modules": 23,
-    "directly_linked_theorems": 14,
-    "selected_lean_theorems": 52,
-    "context_definitions": 7,
+    "modules": 26,
+    "directly_linked_theorems": 25,
+    "selected_lean_theorems": 63,
+    "context_definitions": 13,
     "journal_replay": null,
-    "analysis": "Written proofs including real limits, order statistics, minimax risk and optimization. No end-to-end formalization is claimed."
+    "analysis": "Written arguments give the graph-to-model hypotheses, estimates on the countable alphabet, sampling rates, finite rank order and optimization. Lean covers the statements named in the claim map.",
+    "claims": 55,
+    "lean_source_commit": "3753a1bb6ef0cfbb17f7b77c6773a676a8f51070",
+    "kernel_replay": "https://github.com/kummahiih/prime-sieve-functions/actions/runs/51405309727/job/158835059644",
+    "lean_evidence": "The replay excerpt and signature catalogue are from the cited GitHub Actions job. The journal decides its own tier after submission."
   }
 }

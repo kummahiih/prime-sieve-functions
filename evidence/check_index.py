@@ -70,16 +70,29 @@ def main():
     assert {"Sieve.Prune.Decode.correct","SieveRank.sharp","Sieve.Prune.hall_rows",
             "Sieve.Prune.block_slack","Sieve.Prune.low_certificate","Sieve.Prune.high_certificate"} <= direct
     assert all(name in decls and "axioms" in decls[name] and not name.startswith("GraphAlgebra.") for name in direct)
+    assert {"SieveRank.Family.threshold", "SieveRank.Family.contraction", "SieveRank.Family.no_finite_endpoint",
+            "SieveRank.Prefix.sharp_bands", "SieveRank.Prefix.relative_boundary", "SieveRank.Prefix.relative_sharp",
+            "Sieve.Prune.Batch.nearest", "Sieve.Prune.Batch.deviation", "Sieve.Prune.Batch.miss_pair",
+            "Sieve.Prune.Batch.risk"} <= direct
+    assert {q for q in re.findall(r"^#check (\S+)$", (E/"Declarations.lean").read_text(), re.M)} == {
+        name for name, d in decls.items() if "axioms" in d}
+    assert all(set(d.get("axioms", [])) <= {"propext", "Classical.choice", "Quot.sound"} for d in decls.values())
+    assert len(mod) == provenance["v4"]["modules"]
+    assert len(direct) == provenance["v4"]["directly_linked_theorems"]
+    assert len(claims) == provenance["v4"]["claims"]
+    assert sum("axioms" in d for d in decls.values()) == provenance["v4"]["selected_lean_theorems"]
+    assert sum("axioms" not in d for d in decls.values()) == provenance["v4"]["context_definitions"]
     pages = {"hub-law":28, "agreement":2, "limiting-law":2, "weights":3, "prefix-decoder":28,
              "boundary":3, "prefix-obstruction":4, "reconstruction":1, "ambiguity":7, "rank-drop":5,
              "sharp-exact":28, "errors":5, "finite-transfer":28, "mean-drop":8, "gap":9,
              "variance-gap":9, "count-estimator":10, "labelled-bound":10, "samples":6,
-             "empirical-rank":11, "fourth-inputs":29, "squared-norm":29, "taylor":29, "fourth-order":12,
-             "finite-sampling":6, "power-sums":14, "scaling":17, "frame-cost":29, "cost":18,
-             "load-comparison":29, "density-fallback":19, "majorization":19, "hall-rows":29,
-             "block-slack":29, "block-matching":20, "capacity":20, "low-event":29, "high-event":29,
-             "numerical-tv":23, "finite-optimum":21, "limit-optimum":22, "quota-floor":29,
+             "empirical-rank":11, "fourth-inputs":30, "squared-norm":30, "taylor":30, "fourth-order":12,
+             "finite-sampling":6, "power-sums":14, "scaling":17, "frame-cost":30, "cost":18,
+             "load-comparison":30, "density-fallback":19, "majorization":19, "hall-rows":30,
+             "block-slack":30, "block-matching":20, "capacity":20, "low-event":30, "high-event":30,
+             "numerical-tv":23, "finite-optimum":21, "limit-optimum":22, "quota-floor":30,
              "root-enclosure":23, "common-optimizer":23}
+    pages.update({'shared-report': 29, 'separate-bands': 29, 'family-threshold': 29, 'no-endpoint': 29, 'scaled-drop': 29, 'strict-bands': 29, 'band-contact': 29, 'two-misses': 29, 'nearest-mean': 29, 'one-deviation': 29, 'weighted-risk': 29})
     assert set(pages) == bykey.keys()
     # The line ranges are corroborating output of the unchanged Python verifier.
     # For illustration-only checks these do not certify the universal claim.
@@ -102,6 +115,11 @@ def main():
         "finite-optimum":["Sieve.Prune.cap_moment"],
         "limit-optimum":["Sieve.Prune.cap_moment"],
         "common-optimizer":["Sieve.Schedule.count_moves","Sieve.Schedule.valid_target"]}
+    related["rank-drop"].append("SieveRank.Family.contraction")
+    related["errors"].extend(["SieveRank.Prefix.relative_sharp", "SieveRank.Prefix.relative_boundary"])
+    related["variance-gap"] = ["Sieve.Prune.Batch.miss_pair"]
+    related["count-estimator"] = ["Sieve.Prune.Batch.nearest", "Sieve.Prune.Batch.deviation", "Sieve.Prune.Batch.risk"]
+    related["samples"] = ["Sieve.Prune.Batch.risk", "Sieve.Prune.Occupancy.strict_transfer"]
     result = []
     for key in order:
         c = bykey[key]
@@ -111,7 +129,7 @@ def main():
         if "declaration" in c:
             d = decls[c["declaration"]]
             assert d["name"] in q.replace(r"\_", "_")
-            x.update(scope="separate finite Lean theorem", declaration=d["name"],
+            x.update(scope="Lean declaration under stated hypotheses", declaration=d["name"],
                      source=d["file"],source_line=d["line"],signature=d["output"])
         elif key in ("numerical-tv","root-enclosure"):
             x.update(scope="numerical enclosure with written justification")
@@ -124,7 +142,7 @@ def main():
             x.update(related_finite_results_only=related[key])
         result.append(x)
     data = {"manuscript_sha256":digest(manuscript),"claim_mappings_sha256":digest("claim-mappings.json"),
-            "scope_note":"The journal's historical Python replay and local Lean proofs have separate scopes. A finite dependency gives only the indicated conditional implication. Each passage remains subject to its own hypotheses and proof.",
+            "scope_note":"The v3 journal replay covers Python. The v4 kernel replay covers the named Lean statements under their explicit hypotheses. Related lemmas do not certify the full analytical result. Each passage remains subject to its own hypotheses and proof.",
             "claims":result}
     rendered = json.dumps(data,ensure_ascii=False,indent=2)+"\n"
     if sys.argv[1:] == ["--write"]:

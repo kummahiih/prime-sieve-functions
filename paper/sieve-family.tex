@@ -13,11 +13,11 @@
  pdfsubject={Identification of ordered pruning stages and attainable agreement laws}}
 \title{Reconstructing Ordered Prime Sieves from Stationary Random-Walk Agreements}
 \author{Pauli Rikula}
-\date{19 December 2026}
+\date{23 December 2026}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}Reconstructing Ordered Prime Sieves}
 \fancyhead[R]{\small\sffamily\color{muted}Pauli Rikula}
-\fancyfoot[L]{\small\sffamily\color{muted}19 December 2026}
+\fancyfoot[L]{\small\sffamily\color{muted}23 December 2026}
 \fancyfoot[R]{\small\sffamily\color{sea}\thepage\enspace /\enspace\pageref*{endpage}}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{ruleblue}\leaders\hrule height .45pt\hfill}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt plus 0.6pt minus 0.4pt}
@@ -49,7 +49,7 @@
 {\large\textbf{Pauli Rikula}}\enspace {\sffamily\color{muted}Independent researcher\hfill certXiv:2612.00128 \enspace v4}\par
 \vspace{4pt}
 \begin{abstract}
-When a prime acts in an ordered divisibility sieve, its own limiting weight stays fixed. The next ranked weight drops. This observation lets us read the pruning stage from the locations where $k\ge2$ independent stationary walkers agree, with all arithmetic labels hidden. Given only a prefix of exact limiting probability ratios to the hub, a finite stage $r$ needs exactly $r+2$ non-hub entries. We quantify the cost of errors, erasures and rounding. For independent observations from the limiting law, a different procedure retains only the number of distinct locations in each batch. To identify which primes through $P$ have acted, it uses order $(P\log P)^{k+1}$ agreements at fixed error probability at most $1/8$. Even fully labelled observations require this order. A separate finite calculation gives an explicit guarantee on 1,000 vertices.
+When a prime acts in an ordered divisibility sieve, its own limiting weight stays fixed. The next ranked weight drops. This observation lets us read the pruning stage from the locations where $k\ge2$ independent stationary walkers agree, with all arithmetic labels hidden. Given only a prefix of exact limiting probability ratios to the hub, a finite stage $r$ needs exactly $r+2$ non-hub entries. We quantify the cost of errors, erasures and rounding. For independent observations from the limiting law, a different procedure retains only the number of distinct locations in each batch. To identify which primes through $P$ have acted, it uses order $(P\log P)^{k+1}$ agreements at error probability $1/8$. Even fully labelled observations require this order. A separate bound applies on 1,000 vertices. Lean checks the prefix and decision rules under explicit hypotheses. The limiting laws and sample rate have analytic proofs.
 \end{abstract}
 
 \sub{1\enspace Has the sieve reached 5?}\label{sec:decode}
@@ -199,7 +199,7 @@ For $0\le\eta<\eta_p$ the shortest prefix guaranteed to distinguish $r$ from eve
 \]
 At this length the strict tolerance is sharp. For $\eta\ge\eta_p$, stages $r$ and $r+1$ can give the same report. These statements concern a guarantee at the specified stage. No prior upper bound on the stage is assumed.
 
-\lead{Proof.} List the unclaimed integers above 1 as $n_1=p<n_2<\cdots$. After processing $p$, the new list $m_1<m_2<\cdots$ omits at least $n_1$, so $m_j\ge n_{j+1}$. The first $r+1$ weights stay fixed. For $j\ge1$ the rooted weight at rank $r+1+j$ changes from $W_r/n_{j+1}$ to $W_r(1-1/p)/m_j$. Thus for every $t>r$,
+\lead{Proof.} List $\mathcal R_r$ as $n_1=p<n_2<\cdots$. Deleting the multiples of $p$ gives $\mathcal R_{r+1}=\{m_1<m_2<\cdots\}$. Since $n_1$ is deleted, $m_j\ge n_{j+1}$. The first $r+1$ weights stay fixed. For $j\ge1$ the rooted weight at rank $r+1+j$ changes from $W_r/n_{j+1}$ to $W_r(1-1/p)/m_j$. Thus for every $t>r$,
 \[
  v_{t,i}=v_{r,i}\quad(i\le r+1),\qquad
  v_{t,i}\le c_p v_{r,i}\quad(i\ge r+2).
@@ -356,13 +356,15 @@ Indeed $p^2/A\le P$ and $\log A\asymp\log P$. The composite term loses its entir
 
 \clearpage\phantomsection\pdfbookmark[2]{Decoding the count}{detailE.4}
 \sub{E.4\enspace Decoding the count}
-Use $B=\lceil C_k P\log P\rceil$ independent batches, and report the closest of the model means for stages $0,\ldots,J$ to the average of their distinct counts. Break ties by the smaller index. The means can be computed to arbitrary accuracy. Truncating the raw sums at $M$ omits mass at most $\sum_{n>M}n^{-k}$, and after normalization the mean error is at most twice this quantity times $L$. Approximating each mean within one eighth of the smallest adjacent gap only changes the constants below.
+Use $B=\lceil C_k P\log P\rceil$ independent batches, and report the closest of the model means for stages $0,\ldots,J$ to the average of their distinct counts. Break ties by the smaller index. The means can be computed to arbitrary accuracy. Truncating the raw sums at $M$ omits mass at most $\sum_{n>M}n^{-k}$, and after normalization the mean error is at most twice this quantity times $L$.
 
 Write $\mu_r$ for the true mean and $\overline K$ for the average. For $r<J$ let $h_r$ be the smaller of the existing gaps next to $\mu_r$. At the preceding transition $\mu_r$ is the smaller mean, so \eqref{eq:costratio} bounds $\mu_r/h_r^2$ for either neighbor. For $r\ge J$ take $h_r$ to be the last gap, between stages $J-1$ and $J$. Then $\mu_r\le\mu_J$ and only an upward deviation can cause an error. For exact means Chebyshev's inequality gives
 \[
  \Prob_r\{\text{error}\}\le \Prob_r\{|\overline K-\mu_r|\ge h_r/2\}
  \le \frac{4\mu_r}{B h_r^2}\ll\frac{P\log P}{B}.
 \]
+Approximating each mean within one eighth of the smallest gap moves each midpoint by at most that amount. An error still requires a deviation of at least $3h_r/8$.
+
 Thus a large enough $C_k$ gives error at most $1/8$ uniformly. We bound a single deviation at the true stage. No union over the $J$ candidates or extra $\log J$ factor is needed.
 
 Repeat the entire estimate independently $u$ times and take a majority, choosing any answer in the absence of a majority. Failure requires at least $u/2$ wrong answers, with probability at most $2^u(1/8)^{u/2}=2^{-u/2}$. Taking $u=\lceil2\log_2(1/\delta)\rceil$ proves the upper bound. This counts observations, without a claim about the time to compute the model means.
@@ -927,7 +929,7 @@ Indeed, put $n=mj$ in \eqref{eq:projector} and use $R_u(mj)=R_u(m)R_u(j)$. The i
 \sub{Reading the law from a filtration}
 Give axis $x$ squared length $d_x^k$ and make the axes orthogonal. The resulting Gram matrix is $G_k=\mathrm{diag}(d_1^k,\ldots,d_N^k)$. The weight $d_x^k$ counts the ordered choices of one neighbor for each of $k$ walkers at $x$. To read the probabilities, add the axes in blocks of equal degree, starting with the smallest degree.
 
-This gives the canonical filtration by increasing log covolume per rank \cite{grayson}. In a block with axis length $a$, every rank-$j$ sublattice has covolume at least $a^j$ since some integral minor is nonzero. Thus each block is semistable. Orthogonality identifies it with the corresponding quotient, and the slopes $\log a$ increase strictly.
+We use log covolume per rank as slope. For background on semistability see Grayson \cite{grayson}. In a block with axis length $a$, every rank-$j$ sublattice has covolume at least $a^j$ since some integral minor is nonzero. Thus each block is semistable. Orthogonality identifies it with the corresponding quotient, and the slopes $\log a$ increase strictly.
 
 Let $\Delta_m(d)$ count degree-$d$ axes labelled by multiples of $m$. This is the increase in rank of the intersection with $\mathrm{im}\,P_m$ as that block enters. Then
 \[
@@ -1026,7 +1028,7 @@ For finite $r$, put $B_r(s)=1+\sum_{i\le r}b_i^s-W_r^s$. The factor multiplying 
 
 \partline{evidence}{Evidence and prior work}{Section 16 separates the computations from the written arguments. Section 17 identifies the results used from earlier work.}
 \chapterhead{16}{Verification index}\label{sec:evidence}
-\lead{Independent replay.} The journal's TCB-2 record for certXiv:2612.00128 v3 covers the sandboxed Python verifier at \href{\codeurl}{commit \texttt{99f171f}} (job \texttt{job-cdaaae1bc91a}). Its numerical output is reproduced in this bundle. The verifier and expected output are unchanged. The Lean replay and the additional v4 tests are local checks.
+\lead{Scope of the checks.} The \href{https://github.com/kummahiih/prime-sieve-functions/tree/3753a1bb6ef0cfbb17f7b77c6773a676a8f51070}{Lean sources at \texttt{3753a1bb6e}} target Lean 4.34.0. The statements below specify what the kernel checks. The graph limits and the minimax rate have written proofs. The journal's v3 TCB-2 record covers the Python verifier at \href{\codeurl}{\texttt{99f171f}}. Its output is unchanged.
 
 \begin{center}\small
 \renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
@@ -1034,8 +1036,8 @@ For finite $r$, put $B_r(s)=1+\sum_{i\le r}b_i^s-W_r^s$. The factor multiplying 
 \toprule
 Claim & Finite or numerical evidence & Argument in this paper\\
 \midrule
-1 and 1A & Lean checks the conditional decoder, finite rank distance and local bands. & Sections 2--4 supply the graph order, real intervals and infinite case.\\
-1B & Lean checks a finite comparison under slope hypotheses. & Appendix E proves the mean gap, variance bound, procedure and statistical lower bound.\\
+1 and 1A & Lean checks the decoder, rank contraction and conditional threshold over all stages. & Sections 2--4 supply the graph order, real intervals and infinite case.\\
+1B & Lean checks finite transfers, paired misses, nearest means and a weighted risk bound. & Appendix E proves the gap, variance bound, amplification and labelled lower bound.\\
 Finite example & Python checks the inputs. Separate v4 Lean proofs check the integer arithmetic. & Appendix F orders the degrees and proves concentration after sorting.\\
 2--5 & Lean covers finite counts, integer moments, expression bounds and load comparisons under their hypotheses. & Sections 5--11 and Appendix B give limits, scaling, graph witnesses and convexity.\\
 6 & Lean reduces the slot inequalities and checks the slack calculation. & Section 12 uses periodicity, Hall's theorem and density convergence.\\
@@ -1053,6 +1055,39 @@ Finite example & Python checks the inputs. Separate v4 Lean proofs check the int
 
 \lead{Occupancy.} \texttt{Sieve.Prune.Occupancy.strict\_transfer} assumes finite lists of natural pairs (transferred mass, count change) with equal positive total transferred mass. If each head gain satisfies $z\,\mathrm{gain}\le A\,\mathrm{mass}$ and each tail loss satisfies $z\,\mathrm{loss}\ge B\,\mathrm{mass}$ with $A<B$, total gain is smaller than total loss. Appendix E treats real masses on countably many locations.
 
+\clearpage\phantomsection\pdfbookmark[2]{Prefix separation and batch risk in Lean}{formal}
+\sub{From two reports to all stages}
+Use zero-based non-hub slots. At each slot let $A_i,B_i$ be the admissible reports for two candidates. Suppose each set has a chosen witness, with the $A_i$ witness also in $B_i$ for $i<b$. A common report has at most $e$ violations per candidate and at most $d$ marked erasures, counted separately.
+
+\lead{Short reports.} \texttt{SieveRank.Prefix.splice} constructs a common report if $L\le b+2e+d$. After the shared prefix, use $e$ choices from $A$, erase $d$ entries and finish with choices from $B$, truncating to $L$.
+
+\lead{Separation.} \texttt{SieveRank.Prefix.sharp\_bands} assumes in addition that $A_i\cap B_i=\varnothing$ for $b\le i<L$. A common report is impossible exactly when $L\ge b+1+2e+d$.
+
+\lead{All alternatives.} \texttt{SieveRank.Family.threshold} compares a finite $r$ with every $t\ne r$, including $\infty$. Under the preceding witness and separation conditions with $b=\min(r,t)+1$, stage $r$ is identifiable exactly when $L\ge r+2+2e+d$. The largest shared length occurs against any later stage.
+
+\lead{Full pruning.} \texttt{SieveRank.Family.no\_finite\_endpoint} rules out identification of $\infty$ whenever one finite rival shares a legal witness at each of the $L$ slots. Section 4 supplies such a rival for every $L$.
+
+\sub{Where the relative tolerance enters}
+\lead{One step.} \texttt{SieveRank.Family.contraction} takes natural data with $0<n\le m$, $an=W$ and $bmp=W(p-1)$. It proves $p^k b^k\le(p-1)^k a^k$, with equality if $m=n$. Section 4.2 identifies the surviving denominators that give equality.
+
+Write $C=(p-1)^k$, $D=p^k$ and scale the raw ratios to integers $x_i,y_i$. For tolerance $h/H$ with $H>0$, the integer report band for $x_i$ runs from $\max(0,H-h)x_i$ to $(H+h)x_i$. The two sequences agree before slot $b$.
+
+\lead{Strict tolerance.} \texttt{SieveRank.Prefix.relative\_sharp} assumes $x_i>0$ and $Dy_i\le Cx_i$ on the remaining slots. If $(D+C)h<(D-C)H$, the sharp length is $b+1+2e+d$.
+
+\lead{Contact.} \texttt{SieveRank.Prefix.relative\_boundary} assumes $Dy_b=Cx_b$. If $(D+C)h\ge(D-C)H$, a common report exists at that length. The lower endpoint for $x_b$ works for both candidates. The general separation lemma above also allows real report sets.
+
+\sub{What the batch decoder proves with integer data}
+\lead{Two misses.} \texttt{Sieve.Prune.Batch.miss\_pair} proves $(S-a-b)^L S^L\le (S-a)^L(S-b)^L$. For $a+b\le S$ and $S>0$, division by $S^{2L}$ gives the joint miss bound for masses $a/S,b/S$.
+
+\lead{Ties.} \texttt{Sieve.Prune.Batch.nearest} returns the smallest index minimizing distance from a reading $y$ among candidate means $m_0,\ldots,m_J$.
+
+Assume $m_0\ge\cdots\ge m_J$, target $s\le J$, and gaps at least $g>0$ to its existing neighbors. The true mean $u$ equals $m_s$ for $s<J$ and may be any $u\le m_J$ for $s=J$. Use common integer units for readings, means and gaps.
+
+\lead{Deviation.} \texttt{Sieve.Prune.Batch.deviation} shows that an error requires $2|y-u|\ge g$. At $s=J$ it requires $2y\ge2u+g$.
+
+\lead{Risk.} \texttt{Sieve.Prune.Batch.risk} multiplies by natural masses $w_y$ on a finite list and sums to give $g^2\sum_{\rm errors}w_y\le4\sum_y w_y(y-u)^2$. Appendix E supplies the probabilistic inputs and the asymptotic bounds.
+
+\clearpage
 \sub{Which calculations survive the passage to a finite graph?}
 \lead{Degree inputs.} \texttt{Sieve.FiniteInputs.rank\_inputs} evaluates the three formulas at $N=1000$ in Appendix F and their minimum gap 33.
 
@@ -1080,36 +1115,40 @@ Both prove $A(F+\sum_i u_i^k)\le A'(A+B)$. Section 13 identifies the events. Sec
 \lead{Transfer count.} \texttt{Sieve.Schedule.million\_floor} assumes a natural quota $Q$ starting at $Q_0=Q_1=0$ with increments zero or one. If $6408582849<100000(Q_{166666}+1)$ and $100000Q_{166666}\le6408582881$, the transfer count at $10^6$ is $64085$.
 
 \sub{How to inspect the evidence}
-The bundle pairs \texttt{claim-mappings.json} with \texttt{evidence/declarations.json}. The latter gives Lean's signatures, source lines and axiom dependencies. Generic graph algebra is infrastructure. Run \texttt{bash check-lean.sh} for the local Lean 4.34.0 replay of 23 modules. Run \texttt{python3 -I -S -B verify\_sieve\_family.py} separately and compare with \texttt{expected-output.txt}.
+The bundle pairs \texttt{claim-mappings.json} with \texttt{evidence/declarations.json}. The latter gives Lean's signatures, source lines and axiom dependencies. Generic graph algebra is infrastructure. Run \texttt{bash check-lean.sh} to build and replay all 26 project modules. Run \texttt{python3 -I -S -B verify\_sieve\_family.py} separately and compare with \texttt{expected-output.txt}.
 
 
 \clearpage\chapterhead{17}{Relation to prior work}
 \sub{Divisibility and recovery}
-Shekatkar, Bhagwat and Ambika \cite{graph} study the divisibility network. For the graph including 1, Abiya and Ambika \cite[Theorem 1]{primes} give exactly $d_x=\floor{N/x}+\tau(x)-2$. The stationary degree law \cite{markov} then gives the full-graph calculation in Section 5. Golomb \cite{golomb} studies the classical probability law proportional to $n^{-s}$.
+Shekatkar, Bhagwat and Ambika \cite{graph} study the divisibility network. For the graph including 1, Abiya and Ambika \cite[Theorem 1]{primes} give $d_x=\floor{N/x}+\tau(x)-2$. The stationary degree law \cite{markov} gives Section 5. Golomb \cite{golomb} studies the law proportional to $n^{-s}$.
 
-Sections 3 and 4 identify the boundary between processed rows and surviving integers from a prefix of unlabelled ratios. Unique factorization then gives \eqref{eq:recovered}. The identity itself holds for any chosen set of primes. It supplies no new constraint on zeta zeros.
+Sections 3 and 4 recover the boundary between processed rows and surviving integers from ranked ratios. The Euler product identity holds for any chosen set of primes and supplies no new constraint on zeta zeros.
 
 \sub{Least prime factors and moments}
-Lichtman and Pomerance \cite[pp.~3--4, Remark 2.3]{lichtman} give the prime weights $g(p)=b(p)$ and the telescoping sum through a prime cutoff. Independent draws immediately give the collision sum $\sum_p b(p)^k$. Section 8 identifies its exact finite correction in the conditional graph experiment. Theorem 3 uses classical Mertens estimates \cite{mertens} to analyze the simultaneous limits as pruning advances and the exponent approaches one.
+Lichtman and Pomerance \cite[pp.~3--4, Remark 2.3]{lichtman} give the prime weights $g(p)=b(p)$ and their telescoping sum. Independence gives the collision sum $\sum_p b(p)^k$. Section 8 derives its finite correction. Theorem 3 uses Mertens' estimates \cite{mertens} as the exponent approaches one.
 
-Moment determination on the compact interval is classical \cite{moments}. Appendix C gives a direct interpolation formula for these power sums. It requires the complete sequence of integer observations. This differs from Theorem 1, which uses ranked probabilities for one fixed number of walkers.
+Moment determination on a compact interval is classical \cite{moments}. The interpolation in Appendix C uses all integer exponents. Theorem 1 uses ranks at one fixed exponent.
 
 \sub{Errors, sampling and anonymous outcomes}
-McEliece \cite[Section 9.7, Theorem 9.11, p.~267]{coding} gives a sufficient condition for correcting errors and erasures in terms of minimum distance. Section 4 calculates the separation of the sieve ratios and the exact relative tolerance at the shortest prefix. Han, Jiao and Weissman \cite{unlabelled} study estimation of a distribution up to permutation. We need only the stage of a known family. The statistic in Appendix E is a classical occupancy count \cite{urns}. The argument here compares its means across pruning stages and matches the sample order to a lower bound that allows all arithmetic labels. We claim no optimal leading constant.
+McEliece \cite[Section 9.7, Theorem 9.11, p.~267]{coding} gives a sufficient condition for correcting errors and erasures in terms of minimum distance. Section 4 calculates the separation of the sieve ratios and the exact relative tolerance at the shortest prefix. Han, Jiao and Weissman \cite{unlabelled} estimate a distribution up to permutation. Here the unknown is a single stage.
+
+There is a direct link between the occupancy count \cite{urns} and uniformity testing. Diakonikolas et al.\ \cite{identity} use empirical total variation from the uniform law on $n$ points. For $L\le n$ draws, each occupied point has frequency at least $1/n$, so the total deficit is exactly $1-K/n$ for $K$ distinct outcomes. Our alphabet is countable and the candidate laws are nonuniform.
+
+Pensia, Jog and Loh \cite{binary} study the sample cost of testing two specified laws. Appendix E.5 compares just the two stages on either side of $P$. The additional step in E.3--E.4 is to choose a single batch size for which the distinct count separates \emph{every} successive pair through $P$ at that order of cost, with one decision covering all $r\ge J$. We claim neither priority for occupancy testing nor an optimal leading constant.
 
 \sub{Selection and deterministic realization}
-Artstein \cite{artstein} characterizes distributions of selections of random sets by capacity inequalities. The finite auction formulation of Alaei et al.\ \cite{alaei} yields the same inequalities for independent activation with probabilities $1/p$, as shown in Section 10. The priority allocation also explains the least-prime vector in a finite prime list.
+Artstein \cite{artstein} characterizes distributions of selections of random sets by capacity inequalities. The auction formulation of Alaei et al.\ \cite{alaei} gives the same inequalities for independent activation with probabilities $1/p$ (Section 10). Priority in increasing order gives the least-prime vector.
 
-Theorem 6 asks for a choice on the integers themselves. One deterministic parent must work at all cutoffs, obey $p^2\le n$ and attain the prescribed densities at every fixed prime. The proof uses periodicity to build slack for Hall's theorem \cite{hall} on successive blocks. Theorems 7 and 8 then optimize the normalized two-walker law in the specified class using majorization \cite{major}. The general selection criterion is classical.
+Theorem 6 constructs a single deterministic choice for all cutoffs, subject to $p^2\le n$ and the prescribed densities. Periodicity supplies slack for Hall's theorem \cite{hall} on successive blocks. Theorems 7 and 8 use majorization \cite{major} to optimize the two-walker law.
 
 \sub{Authorship and tools}
-The author proposed the divisibility walk and the family of prime-row prunings. OpenAI's ChatGPT and Codex assisted substantially with the analysis, proofs, literature search, software, checks and writing, including the reconstruction, the transfer corollary, the error bounds and the sampling arguments.
+The author proposed the divisibility walk and ordered pruning. OpenAI's ChatGPT and Codex assisted substantially with the analysis, proofs, literature search, software, verification and writing, including the reconstruction, error bounds and sampling arguments.
 
 \clearpage\chapterhead{}{References}
 \begingroup\small
 \renewcommand{\refname}{\vspace{-28pt}}
-\begin{thebibliography}{10}
-\setlength{\itemsep}{5pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{2.8pt}\setlength{\parskip}{0pt}
 \bibitem{graph} S.~M. Shekatkar, C. Bhagwat and G. Ambika.
 \emph{Divisibility patterns of natural numbers on a complex network}.
 Scientific Reports \textbf{5} (2015), 14280.
@@ -1178,6 +1217,12 @@ Bernoulli \textbf{23} (2017), 249--287. \doi{10.3150/15-BEJ743}.
 \bibitem{unlabelled} Y. Han, J. Jiao and T. Weissman.
 \emph{Local moment matching: A unified methodology for symmetric functional estimation and distribution estimation under Wasserstein distance}.
 \href{https://arxiv.org/abs/1802.08405}{arXiv:1802.08405} (2018).
+\bibitem{identity} I. Diakonikolas, T. Gouleakis, J. Peebles and E. Price.
+\emph{Sample-Optimal Identity Testing with High Probability}.
+ICALP 2018, LIPIcs \textbf{107}, 41:1--41:14. \doi{10.4230/LIPIcs.ICALP.2018.41}.
+\bibitem{binary} A. Pensia, V. Jog and P.-L. Loh.
+\emph{The Sample Complexity of Simple Binary Hypothesis Testing}.
+\href{https://arxiv.org/abs/2403.16981}{arXiv:2403.16981} (2024).
 \end{thebibliography}
 \endgroup
 \label{endpage}

@@ -1,48 +1,58 @@
-Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
-✔ [2/25] Built LatticeFiltration.Sieve.Occupancy (1.6s)
-✔ [3/25] Built LatticeFiltration.Sieve.RankOrder (1.8s)
-✔ [4/25] Built LatticeFiltration.Sieve.FiniteInputs (2.6s)
-✔ [5/25] Built LatticeFiltration.DivisibilityFinite (2.8s)
-✔ [6/25] Built GraphAlgebra (3.2s)
-✔ [7/25] Built LatticeFiltration.Sieve.Schedule (3.2s)
-✔ [8/25] Built LatticeFiltration.Sieve.Correction (1.0s)
-✔ [9/25] Built LatticeFiltration.Sieve.Arithmetic (1.9s)
-✔ [10/25] Built LatticeFiltration.Sieve.Prune (1.1s)
-✔ [11/25] Built LatticeFiltration.Sieve.Holding (1.3s)
-✔ [12/25] Built LatticeFiltration.Sieve.Loads (1.6s)
-✔ [13/25] Built LatticeFiltration.Sieve.Filters (1.0s)
-✔ [14/25] Built LatticeFiltration.Sieve.Margin (8.4s)
-✔ [15/25] Built LatticeFiltration.Sieve.Capacity (1.4s)
-✔ [16/25] Built LatticeFiltration.Sieve.Collision (1.4s)
-✔ [17/25] Built LatticeFiltration.Sieve.Stages (1.6s)
-✔ [18/25] Built LatticeFiltration.Sieve.Decode (890ms)
-✔ [19/25] Built LatticeFiltration.Sieve.Zeta (1.1s)
-✔ [20/25] Built LatticeFiltration.Sieve.Walk (1.7s)
-✔ [21/25] Built LatticeFiltration.DivisibilityMinimum (9.5s)
-✔ [22/25] Built LatticeFiltration.Sieve.Packing (516ms)
-✔ [23/25] Built LatticeFiltration.Sieve.Equation (1.3s)
-✔ [24/25] Built LatticeFiltration (391ms)
-Build completed successfully (25 jobs).
-replaying LatticeFiltration.DivisibilityFinite
-replaying LatticeFiltration.Sieve.RankOrder
-replaying LatticeFiltration.Sieve.Capacity
-replaying LatticeFiltration.Sieve.Schedule
-replaying LatticeFiltration.Sieve.Collision
-replaying LatticeFiltration.Sieve.Margin
-replaying LatticeFiltration.Sieve.Packing
-replaying LatticeFiltration.Sieve.FiniteInputs
-replaying LatticeFiltration.Sieve.Stages
-replaying LatticeFiltration.Sieve.Holding
-replaying LatticeFiltration.Sieve.Arithmetic
-replaying LatticeFiltration.Sieve.Loads
-replaying LatticeFiltration.Sieve.Decode
-replaying LatticeFiltration.Sieve.Filters
-replaying LatticeFiltration.Sieve.Zeta
-replaying LatticeFiltration.Sieve.Prune
-replaying LatticeFiltration.Sieve.Walk
-replaying LatticeFiltration.Sieve.Correction
-replaying LatticeFiltration.Sieve.Equation
-replaying LatticeFiltration.Sieve.Occupancy
-replaying LatticeFiltration.DivisibilityMinimum
+GitHub Actions — Lean 4.34.0, bash check-lean.sh
+Commit 3753a1bb6ef0cfbb17f7b77c6773a676a8f51070
+https://github.com/kummahiih/prime-sieve-functions/actions/runs/51405309727/job/158835059644
+Build and kernel replay excerpt (timestamps omitted)
+
+✔ [2/28] Built LatticeFiltration.Sieve.Occupancy (744ms)
+✔ [3/28] Built LatticeFiltration.Sieve.RankOrder (923ms)
+✔ [4/28] Built LatticeFiltration.Sieve.FiniteInputs (2.7s)
+✔ [5/28] Built LatticeFiltration.DivisibilityFinite (2.9s)
+✔ [6/28] Built LatticeFiltration.Sieve.Schedule (934ms)
+✔ [7/28] Built GraphAlgebra (3.2s)
+✔ [8/28] Built LatticeFiltration.Sieve.Correction (1.9s)
+✔ [9/28] Built LatticeFiltration.Sieve.Arithmetic (3.2s)
+✔ [10/28] Built LatticeFiltration.Sieve.Prune (972ms)
+✔ [11/28] Built LatticeFiltration.Sieve.Holding (1.3s)
+✔ [12/28] Built LatticeFiltration.Sieve.Loads (1.3s)
+✔ [13/28] Built LatticeFiltration.Sieve.Margin (9.5s)
+✔ [14/28] Built LatticeFiltration.Sieve.Filters (1.3s)
+✔ [15/28] Built LatticeFiltration.Sieve.Capacity (908ms)
+✔ [16/28] Built LatticeFiltration.Sieve.Collision (1.5s)
+✔ [17/28] Built LatticeFiltration.DivisibilityMinimum (7.6s)
+✔ [18/28] Built LatticeFiltration.Sieve.Prefix (1.7s)
+✔ [19/28] Built LatticeFiltration.Sieve.Stages (1.5s)
+✔ [20/28] Built LatticeFiltration.Sieve.Family (576ms)
+✔ [21/28] Built LatticeFiltration.Sieve.Packing (991ms)
+✔ [22/28] Built LatticeFiltration.Sieve.Decode (892ms)
+✔ [23/28] Built LatticeFiltration.Sieve.Batch (2.7s)
+✔ [24/28] Built LatticeFiltration.Sieve.Zeta (1.5s)
+✔ [25/28] Built LatticeFiltration.Sieve.Equation (1.5s)
+✔ [26/28] Built LatticeFiltration.Sieve.Walk (1.0s)
+✔ [27/28] Built LatticeFiltration (287ms)
+Build completed successfully (28 jobs).
 replaying LatticeFiltration
+replaying LatticeFiltration.DivisibilityFinite
+replaying LatticeFiltration.DivisibilityMinimum
+replaying LatticeFiltration.Sieve.Batch
+replaying LatticeFiltration.Sieve.Occupancy
+replaying LatticeFiltration.Sieve.Filters
+replaying LatticeFiltration.Sieve.RankOrder
+replaying LatticeFiltration.Sieve.Stages
+replaying LatticeFiltration.Sieve.Family
+replaying LatticeFiltration.Sieve.Arithmetic
+replaying LatticeFiltration.Sieve.Schedule
+replaying LatticeFiltration.Sieve.Prefix
+replaying LatticeFiltration.Sieve.Capacity
+replaying LatticeFiltration.Sieve.Holding
+replaying LatticeFiltration.Sieve.Packing
+replaying LatticeFiltration.Sieve.Margin
+replaying LatticeFiltration.Sieve.Correction
+replaying LatticeFiltration.Sieve.Prune
+replaying LatticeFiltration.Sieve.Collision
+replaying LatticeFiltration.Sieve.Decode
+replaying LatticeFiltration.Sieve.Zeta
+replaying LatticeFiltration.Sieve.Loads
+replaying LatticeFiltration.Sieve.Equation
+replaying LatticeFiltration.Sieve.Walk
+replaying LatticeFiltration.Sieve.FiniteInputs
 replaying GraphAlgebra

@@ -1,4 +1,4 @@
-# Source checks for the four reviewed references
+# Source checks and statistical comparisons
 
 These notes paraphrase the source statements. Page numbers refer to the printed editions. The author copies and scan links below give direct access to the relevant pages. The [machine-readable records](references.json) use the same keys as the [BibTeX file](../paper/references.bib) and embedded bibliography.
 
@@ -57,3 +57,13 @@ Equation 25.2.1 defines the Dirichlet series, 25.2.4 gives the Laurent expansion
 Sections 3, 5, 6, 9 and 13, Appendices D and E. Use the institutional resource DOI and host when matching this entry. A meeting abstract with a similar title is a different work. This file records the intended association for v4. The journal controls registry matching.
 
 [US government catalogue](https://catalog.data.gov/dataset/digital-library-of-mathematical-functions) · [Release and citation](https://dlmf.nist.gov/help/cite) · [25.2.1](https://dlmf.nist.gov/25.2.E1) · [25.2.4](https://dlmf.nist.gov/25.2.E4) · [25.6.1](https://dlmf.nist.gov/25.6.E1) · [27.2.3](https://dlmf.nist.gov/27.2.E3) · [27.4.3](https://dlmf.nist.gov/27.4.E3)
+
+
+## Scope of the slope convention
+
+Section A defines slope as log covolume per rank. Grayson supplies background on semistability. The argument for these orthogonal blocks uses the integral minor bound in the paper.
+
+## Statistical comparisons in Section 17
+
+- [Diakonikolas, Gouleakis, Peebles and Price, ICALP 2018, p. 41:8](https://drops.dagstuhl.de/storage/00lipics/lipics-vol107-icalp2018/LIPIcs.ICALP.2018.41/LIPIcs.ICALP.2018.41.pdf#page=8) use empirical total variation for testing uniformity on a finite alphabet. If the batch size L is at most the alphabet size n, every observed symbol has empirical mass at least 1/n. The deficit is exactly the missing fraction (n−K)/n. The comparison explains what the two statistics have in common.
+- [Pensia, Jog and Loh, The Sample Complexity of Simple Binary Hypothesis Testing](https://arxiv.org/abs/2403.16981) study two specified distributions and error constraints. The last two stages in Appendix E.5 give such a pair. The upper bound must work at all stages with the same batch size and only the retained counts.

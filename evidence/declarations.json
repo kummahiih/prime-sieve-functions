@@ -695,6 +695,193 @@
       "query": "#check Sieve.FiniteInputs.taylor_certificate",
       "output": "Sieve.FiniteInputs.taylor_certificate :\n  have Z := 1720474;\n  have U := 262000 * 33 ^ 2;\n  have V := 16 * Z;\n  80 * Z * (Sieve.FiniteInputs.fact 17 * V ^ 17) < 67 ^ 2 * Sieve.FiniteInputs.scaledTaylor 17 U V",
       "axioms": []
+    },
+    {
+      "name": "SieveRank.Prefix.Common",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 20,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#print SieveRank.Prefix.Common",
+      "output": "def SieveRank.Prefix.Common : {α : Type} → (Nat → α → Prop) → (Nat → α → Prop) → Nat → Nat → Nat → Prop :=\nfun {α} A B L e s => ∃ z, SieveRank.Prefix.misses A z L ≤ e ∧ SieveRank.Prefix.misses B z L ≤ e ∧ SieveRank.lost z L ≤ s"
+    },
+    {
+      "name": "SieveRank.Prefix.Band",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 106,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#print SieveRank.Prefix.Band",
+      "output": "def SieveRank.Prefix.Band : Nat → Nat → (Nat → Nat) → Nat → Nat → Prop :=\nfun D h x i a => (D - h) * x i ≤ a ∧ a ≤ (D + h) * x i"
+    },
+    {
+      "name": "Sieve.Prune.Batch.LocalGap",
+      "file": "lean/LatticeFiltration/Sieve/Batch.lean",
+      "line": 73,
+      "source_sha256": "2bc133693b97085ac782575afd9e9e81391850fa4656dd64b3352b5dd00372de",
+      "query": "#print Sieve.Prune.Batch.LocalGap",
+      "output": "def Sieve.Prune.Batch.LocalGap : (Nat → Nat) → Nat → Nat → Nat → Nat → Prop :=\nfun m J s u h =>\n  s ≤ J ∧\n    0 < h ∧\n      (∀ (i j : Nat), i ≤ j → j ≤ J → m j ≤ m i) ∧\n        u ≤ m s ∧ (s < J → u = m s) ∧ (0 < s → m s + h ≤ m (s - 1)) ∧ (s < J → m (s + 1) + h ≤ m s)"
+    },
+    {
+      "name": "SieveRank.Prefix.splice",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 39,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#check SieveRank.Prefix.splice",
+      "output": "SieveRank.Prefix.splice {α : Type} {A B : Nat → α → Prop} {L b e s : Nat} (x y : Nat → α)\n  (ha : ∀ (i : Nat), i < L → A i (x i)) (hb : ∀ (i : Nat), i < L → B i (y i))\n  (both : ∀ (i : Nat), i < L → i < b → B i (x i)) (short : L ≤ b + 2 * e + s) : SieveRank.Prefix.Common A B L e s",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Prefix.sharp_bands",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 91,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#check SieveRank.Prefix.sharp_bands",
+      "output": "SieveRank.Prefix.sharp_bands {α : Type} {A B : Nat → α → Prop} {L b : Nat} (x y : Nat → α)\n  (ha : ∀ (i : Nat), i < L → A i (x i)) (hb : ∀ (i : Nat), i < L → B i (y i))\n  (both : ∀ (i : Nat), i < L → i < b → B i (x i))\n  (disjoint : ∀ (i : Nat), i < L → b ≤ i → ∀ (a : α), A i a → B i a → False) (e s : Nat) :\n  ¬SieveRank.Prefix.Common A B L e s ↔ b + 1 + 2 * e + s ≤ L",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Prefix.relative_sharp",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 114,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#check SieveRank.Prefix.relative_sharp",
+      "output": "SieveRank.Prefix.relative_sharp {x y : Nat → Nat} {b L c d h D : Nat} (same : ∀ (i : Nat), i < L → i < b → x i = y i)\n  (tail : ∀ (i : Nat), i < L → b ≤ i → 0 < x i ∧ d * y i ≤ c * x i) (small : (d + c) * h < (d - c) * D) (e s : Nat) :\n  ¬SieveRank.Prefix.Common (SieveRank.Prefix.Band D h x) (SieveRank.Prefix.Band D h y) L e s ↔ b + 1 + 2 * e + s ≤ L",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Prefix.relative_boundary",
+      "file": "lean/LatticeFiltration/Sieve/Prefix.lean",
+      "line": 131,
+      "source_sha256": "695b09db2e3d454ab73b13a2d26c75322f99b1e34dcd10a550431cb9dd57583f",
+      "query": "#check SieveRank.Prefix.relative_boundary",
+      "output": "SieveRank.Prefix.relative_boundary {x y : Nat → Nat} {b c d h D : Nat} (same : ∀ (i : Nat), i < b → x i = y i)\n  (cd : c ≤ d) (pos : 0 < d) (edge : d * y b = c * x b) (wide : (d - c) * D ≤ (d + c) * h) (e s : Nat) :\n  SieveRank.Prefix.Common (SieveRank.Prefix.Band D h x) (SieveRank.Prefix.Band D h y) (b + 1 + 2 * e + s) e s",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Batch.miss_pair",
+      "file": "lean/LatticeFiltration/Sieve/Batch.lean",
+      "line": 19,
+      "source_sha256": "2bc133693b97085ac782575afd9e9e81391850fa4656dd64b3352b5dd00372de",
+      "query": "#check Sieve.Prune.Batch.miss_pair",
+      "output": "Sieve.Prune.Batch.miss_pair (S a b L : Nat) : (S - (a + b)) ^ L * S ^ L ≤ (S - a) ^ L * (S - b) ^ L",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Batch.nearest",
+      "file": "lean/LatticeFiltration/Sieve/Batch.lean",
+      "line": 37,
+      "source_sha256": "2bc133693b97085ac782575afd9e9e81391850fa4656dd64b3352b5dd00372de",
+      "query": "#check Sieve.Prune.Batch.nearest",
+      "output": "Sieve.Prune.Batch.nearest (m : Nat → Nat) (y J : Nat) :\n  Sieve.Prune.Batch.estimate m y J ≤ J ∧\n    ∀ (i : Nat),\n      i ≤ J →\n        Sieve.Prune.Margin.gap y (m (Sieve.Prune.Batch.estimate m y J)) ≤ Sieve.Prune.Margin.gap y (m i) ∧\n          (Sieve.Prune.Margin.gap y (m (Sieve.Prune.Batch.estimate m y J)) = Sieve.Prune.Margin.gap y (m i) →\n            Sieve.Prune.Batch.estimate m y J ≤ i)",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Batch.deviation",
+      "file": "lean/LatticeFiltration/Sieve/Batch.lean",
+      "line": 82,
+      "source_sha256": "2bc133693b97085ac782575afd9e9e81391850fa4656dd64b3352b5dd00372de",
+      "query": "#check Sieve.Prune.Batch.deviation",
+      "output": "Sieve.Prune.Batch.deviation {m : Nat → Nat} {J s u h y : Nat} (model : Sieve.Prune.Batch.LocalGap m J s u h)\n  (wrong : Sieve.Prune.Batch.estimate m y J ≠ s) : h ≤ 2 * Sieve.Prune.Margin.gap y u ∧ (s = J → 2 * u + h ≤ 2 * y)",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "Sieve.Prune.Batch.risk",
+      "file": "lean/LatticeFiltration/Sieve/Batch.lean",
+      "line": 108,
+      "source_sha256": "2bc133693b97085ac782575afd9e9e81391850fa4656dd64b3352b5dd00372de",
+      "query": "#check Sieve.Prune.Batch.risk",
+      "output": "Sieve.Prune.Batch.risk {m : Nat → Nat} {J s u h : Nat} (model : Sieve.Prune.Batch.LocalGap m J s u h)\n  (xs : List (Nat × Nat)) : h ^ 2 * Sieve.Prune.Batch.errorMass m J s xs ≤ 4 * Sieve.Prune.Batch.squareMass u xs",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Family.Split",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 17,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#print SieveRank.Family.Split",
+      "output": "def SieveRank.Family.Split : {α : Type} → (Nat → α → Prop) → (Nat → α → Prop) → Nat → Nat → Prop :=\nfun {α} A B b L =>\n  ∃ x y,\n    (∀ (i : Nat), i < L → A i (x i)) ∧\n      (∀ (i : Nat), i < L → B i (y i)) ∧\n        (∀ (i : Nat), i < L → i < b → B i (x i)) ∧ ∀ (i : Nat), i < L → b ≤ i → ∀ (a : α), A i a → B i a → False"
+    },
+    {
+      "name": "SieveRank.Family.Identifies",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 24,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#print SieveRank.Family.Identifies",
+      "output": "def SieveRank.Family.Identifies : {α : Type} → (Option Nat → Nat → α → Prop) → Option Nat → Nat → Nat → Nat → Prop :=\nfun {α} A s L e d => ∀ (t : Option Nat), t ≠ s → ¬SieveRank.Prefix.Common (A s) (A t) L e d"
+    },
+    {
+      "name": "SieveRank.Family.cutoff",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 29,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#print SieveRank.Family.cutoff",
+      "output": "def SieveRank.Family.cutoff : Nat → Option Nat → Nat :=\nfun r x =>\n  match x with\n  | none => r + 1\n  | some t => min r t + 1"
+    },
+    {
+      "name": "SieveRank.Family.threshold",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 35,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#check SieveRank.Family.threshold",
+      "output": "SieveRank.Family.threshold {α : Type} (A : Option Nat → Nat → α → Prop) (r L e d : Nat)\n  (model : ∀ (t : Option Nat), t ≠ some r → SieveRank.Family.Split (A (some r)) (A t) (SieveRank.Family.cutoff r t) L) :\n  SieveRank.Family.Identifies A (some r) L e d ↔ r + 2 + 2 * e + d ≤ L",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Family.no_finite_endpoint",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 56,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#check SieveRank.Family.no_finite_endpoint",
+      "output": "SieveRank.Family.no_finite_endpoint {α : Type} (A : Option Nat → Nat → α → Prop) (L e d : Nat)\n  (stable : ∃ r x, ∀ (i : Nat), i < L → A none i (x i) ∧ A (some r) i (x i)) : ¬SieveRank.Family.Identifies A none L e d",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "SieveRank.Family.contraction",
+      "file": "lean/LatticeFiltration/Sieve/Family.lean",
+      "line": 68,
+      "source_sha256": "5e85d58ae07bc0fd80811480af2db5828c7656f66fa521f5b3562601a9546532",
+      "query": "#check SieveRank.Family.contraction",
+      "output": "SieveRank.Family.contraction {p n m W a b : Nat} (hn : 0 < n) (le : n ≤ m) (old : a * n = W)\n  (new : b * m * p = W * (p - 1)) (k : Nat) :\n  p ^ k * b ^ k ≤ (p - 1) ^ k * a ^ k ∧ (n = m → p ^ k * b ^ k = (p - 1) ^ k * a ^ k)",
+      "axioms": [
+        "propext"
+      ]
     }
   ]
 }

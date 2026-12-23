@@ -24,6 +24,6 @@ test_stages_against_divisor_lists (test_sieve_family.FamilyTests.test_stages_aga
 test_transfer_multiples_of_twelve (test_sieve_family.FamilyTests.test_transfer_multiples_of_twelve) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 0.933s
+Ran 24 tests in 1.224s
 
 OK

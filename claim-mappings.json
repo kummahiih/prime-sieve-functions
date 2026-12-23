@@ -92,7 +92,9 @@
       "dependencies": [
         "boundary",
         "prefix-decoder",
-        "prefix-obstruction"
+        "prefix-obstruction",
+        "family-threshold",
+        "no-endpoint"
       ]
     },
     {
@@ -109,9 +111,9 @@
     {
       "key": "rank-drop",
       "statement": "Every ratio after rank r+1 falls to at most (1−1/p)^k of its former value, with equality at the first changed slot.",
-      "quote": "\\lead{Proof.} List the unclaimed integers above 1 as $n_1=p<n_2<\\cdots$. After processing $p$, the new list $m_1<m_2<\\cdots$ omits at least $n_1$, so $m_j\\ge n_{j+1}$. The first $r+1$ weights stay fixed. For $j\\ge1$ the rooted weight at rank $r+1+j$ changes from $W_r/n_{j+1}$ to $W_r(1-1/p)/m_j$. Thus for every $t>r$,\n\\[\n v_{t,i}=v_{r,i}\\quad(i\\le r+1),\\qquad\n v_{t,i}\\le c_p v_{r,i}\\quad(i\\ge r+2).\n\\]\nThe bound at $i=r+2$ is an equality since $n_2=m_1=q$ and its weight then stabilizes. Further processing cannot increase any rank, and each fixed rank eventually stabilizes, so this also covers $t=\\infty$.",
+      "quote": "\\lead{Proof.} List $\\mathcal R_r$ as $n_1=p<n_2<\\cdots$. Deleting the multiples of $p$ gives $\\mathcal R_{r+1}=\\{m_1<m_2<\\cdots\\}$. Since $n_1$ is deleted, $m_j\\ge n_{j+1}$. The first $r+1$ weights stay fixed. For $j\\ge1$ the rooted weight at rank $r+1+j$ changes from $W_r/n_{j+1}$ to $W_r(1-1/p)/m_j$. Thus for every $t>r$,\n\\[\n v_{t,i}=v_{r,i}\\quad(i\\le r+1),\\qquad\n v_{t,i}\\le c_p v_{r,i}\\quad(i\\ge r+2).\n\\]\nThe bound at $i=r+2$ is an equality since $n_2=m_1=q$ and its weight then stabilizes. Further processing cannot increase any rank, and each fixed rank eventually stabilizes, so this also covers $t=\\infty$.",
       "assumptions": [
-        "Ordered family and known k≥2. The new survivor sequence omits the first term of the old one."
+        "Ordered family and known k≥2. The residual set omits the hub and every multiple of a processed prime. Its next prime q survives deletion of multiples of p."
       ],
       "dependencies": [
         "weights",
@@ -131,6 +133,92 @@
       "declaration": "SieveRank.sharp"
     },
     {
+      "key": "shared-report",
+      "statement": "If L ≤ b+2e+d, one report fits both candidates.",
+      "quote": "\\lead{Short reports.} \\texttt{SieveRank.Prefix.splice} constructs a common report if $L\\le b+2e+d$. After the shared prefix, use $e$ choices from $A$, erase $d$ entries and finish with choices from $B$, truncating to $L$.",
+      "assumptions": [
+        "The two candidates have admissible choices in all L slots and a shared choice in each slot before b. A common report may violate each candidate in at most e slots and erase at most d other slots.",
+        "L ≤ b+2e+d."
+      ],
+      "dependencies": [],
+      "declaration": "SieveRank.Prefix.splice"
+    },
+    {
+      "key": "separate-bands",
+      "statement": "For arbitrary admissible sets with the stated witnesses and separation, ambiguity disappears exactly at length b+1+2e+d.",
+      "quote": "\\lead{Separation.} \\texttt{SieveRank.Prefix.sharp\\_bands} assumes in addition that $A_i\\cap B_i=\\varnothing$ for $b\\le i<L$. A common report is impossible exactly when $L\\ge b+1+2e+d$.",
+      "assumptions": [
+        "The two candidates have admissible choices in all L slots and a shared choice in each slot before b. A common report may violate each candidate in at most e slots and erase at most d other slots.",
+        "Admissible sets are disjoint in slots b through L−1."
+      ],
+      "dependencies": [
+        "shared-report"
+      ],
+      "declaration": "SieveRank.Prefix.sharp_bands"
+    },
+    {
+      "key": "family-threshold",
+      "statement": "Against every rival, including full pruning, the threshold for a finite stage r is r+2+2e+d.",
+      "quote": "\\lead{All alternatives.} \\texttt{SieveRank.Family.threshold} compares a finite $r$ with every $t\\ne r$, including $\\infty$. Under the preceding witness and separation conditions with $b=\\min(r,t)+1$, stage $r$ is identifiable exactly when $L\\ge r+2+2e+d$. The largest shared length occurs against any later stage.",
+      "assumptions": [
+        "The two candidates have admissible choices in all L slots and a shared choice in each slot before b. A common report may violate each candidate in at most e slots and erase at most d other slots.",
+        "Admissible sets are disjoint in slots b through L−1.",
+        "The conditions hold for r against each t≠r with b=min(r,t)+1, including t=∞. Ranks start at zero."
+      ],
+      "dependencies": [
+        "separate-bands"
+      ],
+      "declaration": "SieveRank.Family.threshold"
+    },
+    {
+      "key": "no-endpoint",
+      "statement": "A finite rival sharing witnesses on the observed slots prevents identification of the fully pruned stage.",
+      "quote": "\\lead{Full pruning.} \\texttt{SieveRank.Family.no\\_finite\\_endpoint} rules out identification of $\\infty$ whenever one finite rival shares a legal witness at each of the $L$ slots. Section 4 supplies such a rival for every $L$.",
+      "assumptions": [
+        "There is a finite stage r and a choice admissible both there and at infinity at each slot below L. Error and erasure budgets are nonnegative."
+      ],
+      "dependencies": [
+        "shared-report"
+      ],
+      "declaration": "SieveRank.Family.no_finite_endpoint"
+    },
+    {
+      "key": "scaled-drop",
+      "statement": "The kth powers satisfy p^k b^k ≤ (p−1)^k a^k, with equality for m=n.",
+      "quote": "\\lead{One step.} \\texttt{SieveRank.Family.contraction} takes natural data with $0<n\\le m$, $an=W$ and $bmp=W(p-1)$. It proves $p^k b^k\\le(p-1)^k a^k$, with equality if $m=n$. Section 4.2 identifies the surviving denominators that give equality.",
+      "assumptions": [
+        "Natural data with 0<n≤m, an=W and bmp=W(p−1). Here a and b are scaled rooted weights, and k is natural."
+      ],
+      "dependencies": [],
+      "declaration": "SieveRank.Family.contraction"
+    },
+    {
+      "key": "strict-bands",
+      "statement": "Below the integer-scaled tolerance threshold the pairwise minimum length is b+1+2e+d.",
+      "quote": "\\lead{Strict tolerance.} \\texttt{SieveRank.Prefix.relative\\_sharp} assumes $x_i>0$ and $Dy_i\\le Cx_i$ on the remaining slots. If $(D+C)h<(D-C)H$, the sharp length is $b+1+2e+d$.",
+      "assumptions": [
+        "Raw ratios have common nonnegative integer units. Use tolerance h/H with H positive, C=(p−1)^k, D=p^k and p>1. The raw ratios x and y agree before b.",
+        "At b≤i<L assume xᵢ>0 and Dyᵢ≤Cxᵢ. Assume (D+C)h<(D−C)H."
+      ],
+      "dependencies": [
+        "separate-bands"
+      ],
+      "declaration": "SieveRank.Prefix.relative_sharp"
+    },
+    {
+      "key": "band-contact",
+      "statement": "At or above the threshold, two scaled bands can share a report at the critical length.",
+      "quote": "\\lead{Contact.} \\texttt{SieveRank.Prefix.relative\\_boundary} assumes $Dy_b=Cx_b$. If $(D+C)h\\ge(D-C)H$, a common report exists at that length. The lower endpoint for $x_b$ works for both candidates. The general separation lemma above also allows real report sets.",
+      "assumptions": [
+        "Raw ratios have common nonnegative integer units. Use tolerance h/H with H positive, C=(p−1)^k, D=p^k and p>1. The raw ratios x and y agree before b.",
+        "Assume Dy_b=Cx_b at the first changed slot and (D+C)h≥(D−C)H."
+      ],
+      "dependencies": [
+        "shared-report"
+      ],
+      "declaration": "SieveRank.Prefix.relative_boundary"
+    },
+    {
       "key": "errors",
       "statement": "The sharp prefix length for e errors and d erasures is r + 2 + 2e + d under the specified relative tolerance.",
       "quote": "\\lead{Theorem 1A.} Put $p=p_{r+1}$ for a finite stage $r$, and define\n\\[\n c_p=(1-1/p)^k,\\qquad \\eta_p=\\frac{1-c_p}{1+c_p}.\n\\]\nFor $0\\le\\eta<\\eta_p$ the shortest prefix guaranteed to distinguish $r$ from every other stage has length\n\\[\n \\boxed{L_*=r+2+2e+d.}\n\\]\nAt this length the strict tolerance is sharp. For $\\eta\\ge\\eta_p$, stages $r$ and $r+1$ can give the same report. These statements concern a guarantee at the specified stage. No prior upper bound on the stage is assumed.",
@@ -139,7 +227,7 @@
       ],
       "dependencies": [
         "rank-drop",
-        "sharp-exact"
+        "family-threshold"
       ],
       "references": [
         "coding"
@@ -155,6 +243,52 @@
       ],
       "dependencies": [],
       "declaration": "Sieve.Prune.Occupancy.strict_transfer"
+    },
+    {
+      "key": "two-misses",
+      "statement": "The product of two miss probabilities bounds the probability of missing both labels after clearing denominators.",
+      "quote": "\\lead{Two misses.} \\texttt{Sieve.Prune.Batch.miss\\_pair} proves $(S-a-b)^L S^L\\le (S-a)^L(S-b)^L$. For $a+b\\le S$ and $S>0$, division by $S^{2L}$ gives the joint miss bound for masses $a/S,b/S$.",
+      "assumptions": [
+        "For the interpretation as probabilities use a+b≤S, S>0, natural masses and L independent draws. The integer inequality itself uses truncated subtraction."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.Batch.miss_pair"
+    },
+    {
+      "key": "nearest-mean",
+      "statement": "The estimator returns the first closest candidate in index order.",
+      "quote": "\\lead{Ties.} \\texttt{Sieve.Prune.Batch.nearest} returns the smallest index minimizing distance from a reading $y$ among candidate means $m_0,\\ldots,m_J$.",
+      "assumptions": [
+        "The observation and the candidate values at indices 0 through J are natural numbers."
+      ],
+      "dependencies": [],
+      "declaration": "Sieve.Prune.Batch.nearest"
+    },
+    {
+      "key": "one-deviation",
+      "statement": "Any wrong answer requires an absolute deviation of at least g/2, upwards at the final target.",
+      "quote": "\\lead{Deviation.} \\texttt{Sieve.Prune.Batch.deviation} shows that an error requires $2|y-u|\\ge g$. At $s=J$ it requires $2y\\ge2u+g$.",
+      "assumptions": [
+        "A nonincreasing list m₀,…,mⱼ has gap at least g>0 to the existing neighbors of target s≤J. The true mean u=mₛ if s<J and u≤mⱼ if s=J. Readings, candidate means, u and gaps use common natural units.",
+        "The nearest-mean estimate with smaller-index tie breaking is wrong."
+      ],
+      "dependencies": [
+        "nearest-mean"
+      ],
+      "declaration": "Sieve.Prune.Batch.deviation"
+    },
+    {
+      "key": "weighted-risk",
+      "statement": "The misclassified mass times g² is at most four times the weighted squared deviation from u.",
+      "quote": "\\lead{Risk.} \\texttt{Sieve.Prune.Batch.risk} multiplies by natural masses $w_y$ on a finite list and sums to give $g^2\\sum_{\\rm errors}w_y\\le4\\sum_y w_y(y-u)^2$. Appendix E supplies the probabilistic inputs and the asymptotic bounds.",
+      "assumptions": [
+        "A nonincreasing list m₀,…,mⱼ has gap at least g>0 to the existing neighbors of target s≤J. The true mean u=mₛ if s<J and u≤mⱼ if s=J. Readings, candidate means, u and gaps use common natural units.",
+        "A finite list of readings with nonnegative integer masses. No independence or variance estimate is assumed."
+      ],
+      "dependencies": [
+        "one-deviation"
+      ],
+      "declaration": "Sieve.Prune.Batch.risk"
     },
     {
       "key": "mean-drop",
@@ -208,6 +342,10 @@
       "dependencies": [
         "variance-gap",
         "mean-drop"
+      ],
+      "background": [
+        "identity",
+        "urns"
       ]
     },
     {
@@ -223,6 +361,9 @@
       "references": [
         "dlmf",
         "mertens"
+      ],
+      "background": [
+        "binary"
       ]
     },
     {
@@ -238,7 +379,10 @@
         "labelled-bound"
       ],
       "background": [
-        "unlabelled"
+        "unlabelled",
+        "identity",
+        "binary",
+        "urns"
       ]
     },
     {

@@ -203,6 +203,63 @@ Sieve.FiniteInputs.taylor_certificate :
   have U := 262000 * 33 ^ 2;
   have V := 16 * Z;
   80 * Z * (Sieve.FiniteInputs.fact 17 * V ^ 17) < 67 ^ 2 * Sieve.FiniteInputs.scaledTaylor 17 U V
+def SieveRank.Prefix.Common : {α : Type} → (Nat → α → Prop) → (Nat → α → Prop) → Nat → Nat → Nat → Prop :=
+fun {α} A B L e s => ∃ z, SieveRank.Prefix.misses A z L ≤ e ∧ SieveRank.Prefix.misses B z L ≤ e ∧ SieveRank.lost z L ≤ s
+def SieveRank.Prefix.Band : Nat → Nat → (Nat → Nat) → Nat → Nat → Prop :=
+fun D h x i a => (D - h) * x i ≤ a ∧ a ≤ (D + h) * x i
+def Sieve.Prune.Batch.LocalGap : (Nat → Nat) → Nat → Nat → Nat → Nat → Prop :=
+fun m J s u h =>
+  s ≤ J ∧
+    0 < h ∧
+      (∀ (i j : Nat), i ≤ j → j ≤ J → m j ≤ m i) ∧
+        u ≤ m s ∧ (s < J → u = m s) ∧ (0 < s → m s + h ≤ m (s - 1)) ∧ (s < J → m (s + 1) + h ≤ m s)
+SieveRank.Prefix.splice {α : Type} {A B : Nat → α → Prop} {L b e s : Nat} (x y : Nat → α)
+  (ha : ∀ (i : Nat), i < L → A i (x i)) (hb : ∀ (i : Nat), i < L → B i (y i))
+  (both : ∀ (i : Nat), i < L → i < b → B i (x i)) (short : L ≤ b + 2 * e + s) : SieveRank.Prefix.Common A B L e s
+SieveRank.Prefix.sharp_bands {α : Type} {A B : Nat → α → Prop} {L b : Nat} (x y : Nat → α)
+  (ha : ∀ (i : Nat), i < L → A i (x i)) (hb : ∀ (i : Nat), i < L → B i (y i))
+  (both : ∀ (i : Nat), i < L → i < b → B i (x i))
+  (disjoint : ∀ (i : Nat), i < L → b ≤ i → ∀ (a : α), A i a → B i a → False) (e s : Nat) :
+  ¬SieveRank.Prefix.Common A B L e s ↔ b + 1 + 2 * e + s ≤ L
+SieveRank.Prefix.relative_sharp {x y : Nat → Nat} {b L c d h D : Nat} (same : ∀ (i : Nat), i < L → i < b → x i = y i)
+  (tail : ∀ (i : Nat), i < L → b ≤ i → 0 < x i ∧ d * y i ≤ c * x i) (small : (d + c) * h < (d - c) * D) (e s : Nat) :
+  ¬SieveRank.Prefix.Common (SieveRank.Prefix.Band D h x) (SieveRank.Prefix.Band D h y) L e s ↔ b + 1 + 2 * e + s ≤ L
+SieveRank.Prefix.relative_boundary {x y : Nat → Nat} {b c d h D : Nat} (same : ∀ (i : Nat), i < b → x i = y i)
+  (cd : c ≤ d) (pos : 0 < d) (edge : d * y b = c * x b) (wide : (d - c) * D ≤ (d + c) * h) (e s : Nat) :
+  SieveRank.Prefix.Common (SieveRank.Prefix.Band D h x) (SieveRank.Prefix.Band D h y) (b + 1 + 2 * e + s) e s
+Sieve.Prune.Batch.miss_pair (S a b L : Nat) : (S - (a + b)) ^ L * S ^ L ≤ (S - a) ^ L * (S - b) ^ L
+Sieve.Prune.Batch.nearest (m : Nat → Nat) (y J : Nat) :
+  Sieve.Prune.Batch.estimate m y J ≤ J ∧
+    ∀ (i : Nat),
+      i ≤ J →
+        Sieve.Prune.Margin.gap y (m (Sieve.Prune.Batch.estimate m y J)) ≤ Sieve.Prune.Margin.gap y (m i) ∧
+          (Sieve.Prune.Margin.gap y (m (Sieve.Prune.Batch.estimate m y J)) = Sieve.Prune.Margin.gap y (m i) →
+            Sieve.Prune.Batch.estimate m y J ≤ i)
+Sieve.Prune.Batch.deviation {m : Nat → Nat} {J s u h y : Nat} (model : Sieve.Prune.Batch.LocalGap m J s u h)
+  (wrong : Sieve.Prune.Batch.estimate m y J ≠ s) : h ≤ 2 * Sieve.Prune.Margin.gap y u ∧ (s = J → 2 * u + h ≤ 2 * y)
+Sieve.Prune.Batch.risk {m : Nat → Nat} {J s u h : Nat} (model : Sieve.Prune.Batch.LocalGap m J s u h)
+  (xs : List (Nat × Nat)) : h ^ 2 * Sieve.Prune.Batch.errorMass m J s xs ≤ 4 * Sieve.Prune.Batch.squareMass u xs
+def SieveRank.Family.Split : {α : Type} → (Nat → α → Prop) → (Nat → α → Prop) → Nat → Nat → Prop :=
+fun {α} A B b L =>
+  ∃ x y,
+    (∀ (i : Nat), i < L → A i (x i)) ∧
+      (∀ (i : Nat), i < L → B i (y i)) ∧
+        (∀ (i : Nat), i < L → i < b → B i (x i)) ∧ ∀ (i : Nat), i < L → b ≤ i → ∀ (a : α), A i a → B i a → False
+def SieveRank.Family.Identifies : {α : Type} → (Option Nat → Nat → α → Prop) → Option Nat → Nat → Nat → Nat → Prop :=
+fun {α} A s L e d => ∀ (t : Option Nat), t ≠ s → ¬SieveRank.Prefix.Common (A s) (A t) L e d
+def SieveRank.Family.cutoff : Nat → Option Nat → Nat :=
+fun r x =>
+  match x with
+  | none => r + 1
+  | some t => min r t + 1
+SieveRank.Family.threshold {α : Type} (A : Option Nat → Nat → α → Prop) (r L e d : Nat)
+  (model : ∀ (t : Option Nat), t ≠ some r → SieveRank.Family.Split (A (some r)) (A t) (SieveRank.Family.cutoff r t) L) :
+  SieveRank.Family.Identifies A (some r) L e d ↔ r + 2 + 2 * e + d ≤ L
+SieveRank.Family.no_finite_endpoint {α : Type} (A : Option Nat → Nat → α → Prop) (L e d : Nat)
+  (stable : ∃ r x, ∀ (i : Nat), i < L → A none i (x i) ∧ A (some r) i (x i)) : ¬SieveRank.Family.Identifies A none L e d
+SieveRank.Family.contraction {p n m W a b : Nat} (hn : 0 < n) (le : n ≤ m) (old : a * n = W)
+  (new : b * m * p = W * (p - 1)) (k : Nat) :
+  p ^ k * b ^ k ≤ (p - 1) ^ k * a ^ k ∧ (n = m → p ^ k * b ^ k = (p - 1) ^ k * a ^ k)
 'Sieve.Prune.Walk.at_label' depends on axioms: [propext, Quot.sound]
 'Sieve.Prune.Walk.agreement' depends on axioms: [propext, Quot.sound]
 'Sieve.Prune.Walk.hub_law' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -255,3 +312,14 @@ Sieve.FiniteInputs.taylor_certificate :
 'Sieve.FiniteInputs.rank_inputs' does not depend on any axioms
 'Sieve.FiniteInputs.squared_norm' does not depend on any axioms
 'Sieve.FiniteInputs.taylor_certificate' does not depend on any axioms
+'SieveRank.Prefix.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Prefix.sharp_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Prefix.relative_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Prefix.relative_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Batch.miss_pair' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Batch.nearest' depends on axioms: [propext, Quot.sound]
+'Sieve.Prune.Batch.deviation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sieve.Prune.Batch.risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Family.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Family.no_finite_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SieveRank.Family.contraction' depends on axioms: [propext]

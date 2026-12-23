@@ -56,4 +56,8 @@ jobs:
       - name: Audit the paper declarations and their axiom dependencies
         run: |
           python3 -I -S -B evidence/declaration_index.py
-          cat evidence/declarations.txt
+          git diff --exit-code -- evidence/declarations.json evidence/declarations.txt
+      - name: Check manuscript passages, signatures, dependencies and file hashes
+        run: |
+          python3 -I -S -B evidence/check_index.py
+          sha256sum --check EVIDENCE.sha256
